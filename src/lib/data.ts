@@ -1,6 +1,7 @@
 import type { Book, Post } from './types';
 import { initializeFirebase } from '@/firebase';
 import { collection, getDocs, getDoc, doc, addDoc, setDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -9,6 +10,17 @@ import { FirestorePermissionError } from '@/firebase/errors';
 const createSlug = (title: string) => {
     return title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
 };
+
+// --- Storage Functions ---
+export async function uploadFile(file: File, path: string): Promise<string> {
+    const { app } = initializeFirebase();
+    const storage = getStorage(app);
+    const storageRef = ref(storage, path);
+    await uploadBytes(storageRef, file);
+    const downloadUrl = await getDownloadURL(storageRef);
+    return downloadUrl;
+}
+
 
 // --- Book Functions ---
 
@@ -65,7 +77,7 @@ export function addBook(bookData: Omit<Book, 'id' | 'slug' | 'imageHint'>) {
   }
   const booksCollection = collection(firestore, 'books');
   
-  addDoc(booksCollection, newBook)
+  return addDoc(booksCollection, newBook)
     .catch((e: any) => {
       if (e.code === 'permission-denied') {
         const permissionError = new FirestorePermissionError({
@@ -75,7 +87,7 @@ export function addBook(bookData: Omit<Book, 'id' | 'slug' | 'imageHint'>) {
         });
         errorEmitter.emit('permission-error', permissionError);
       }
-      // Do not re-throw here for write operations to avoid uncaught promise rejections in UI
+       throw e;
     });
 }
 
@@ -86,7 +98,7 @@ export function editBook(bookData: Book) {
   const slug = createSlug(dataToSave.title);
   const finalData = { ...dataToSave, slug };
   
-  setDoc(bookRef, finalData, { merge: true })
+  return setDoc(bookRef, finalData, { merge: true })
     .catch((e: any) => {
       if (e.code === 'permission-denied') {
         const permissionError = new FirestorePermissionError({
@@ -96,13 +108,14 @@ export function editBook(bookData: Book) {
         });
         errorEmitter.emit('permission-error', permissionError);
       }
+       throw e;
     });
 }
 
 export function deleteBook(id: string) {
   const { firestore } = initializeFirebase();
   const bookRef = doc(firestore, 'books', id);
-  deleteDoc(bookRef)
+  return deleteDoc(bookRef)
     .catch((e: any) => {
       if (e.code === 'permission-denied') {
         const permissionError = new FirestorePermissionError({
@@ -111,6 +124,7 @@ export function deleteBook(id: string) {
         });
         errorEmitter.emit('permission-error', permissionError);
       }
+       throw e;
     });
 }
 
@@ -174,7 +188,7 @@ export function addPost(postData: Omit<Post, 'id' | 'slug' | 'imageHint' | 'date
     date: new Date().toISOString(),
   }
   const postsCollection = collection(firestore, 'posts');
-  addDoc(postsCollection, newPost)
+  return addDoc(postsCollection, newPost)
     .catch((e: any) => {
       if (e.code === 'permission-denied') {
         const permissionError = new FirestorePermissionError({
@@ -184,6 +198,7 @@ export function addPost(postData: Omit<Post, 'id' | 'slug' | 'imageHint' | 'date
         });
         errorEmitter.emit('permission-error', permissionError);
       }
+       throw e;
     });
 }
 
@@ -193,7 +208,7 @@ export function editPost(postData: Post) {
   const { id, ...dataToSave } = postData;
   const slug = createSlug(dataToSave.title);
   const finalData = { ...dataToSave, slug };
-  setDoc(postRef, finalData, { merge: true })
+  return setDoc(postRef, finalData, { merge: true })
     .catch((e: any) => {
       if (e.code === 'permission-denied') {
         const permissionError = new FirestorePermissionError({
@@ -203,13 +218,14 @@ export function editPost(postData: Post) {
         });
         errorEmitter.emit('permission-error', permissionError);
       }
+       throw e;
     });
 }
 
 export function deletePost(id: string) {
   const { firestore } = initializeFirebase();
   const postRef = doc(firestore, 'posts', id);
-  deleteDoc(postRef)
+  return deleteDoc(postRef)
     .catch((e: any) => {
       if (e.code === 'permission-denied') {
         const permissionError = new FirestorePermissionError({
@@ -218,5 +234,6 @@ export function deletePost(id: string) {
         });
         errorEmitter.emit('permission-error', permissionError);
       }
+       throw e;
     });
 }

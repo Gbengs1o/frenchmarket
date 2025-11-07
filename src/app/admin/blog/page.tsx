@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useActionState } from 'react';
 import { useFormState } from 'react-dom';
-import { addPost, deletePost, editPost, getBlogPosts } from '@/lib/data';
+import { addPost, deletePost, editPost, getBlogPosts, uploadFile } from '@/lib/data';
 import type { Post } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -42,6 +42,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { generateDraftAction } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { FileUploader } from '@/components/file-uploader';
 
 function AiDraftGenerator({ onDraftGenerated }: { onDraftGenerated: (draft: string) => void }) {
     const initialState = { message: null, draft: '', errors: null };
@@ -55,7 +56,7 @@ function AiDraftGenerator({ onDraftGenerated }: { onDraftGenerated: (draft: stri
         } else if (state.message && !state.draft) {
              toast({ title: "Error", description: state.message, variant: 'destructive' });
         }
-    }, [state]);
+    }, [state, onDraftGenerated, toast]);
     
     return (
         <Card className="bg-muted/50">
@@ -111,6 +112,10 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
         setFormData(prev => ({ ...prev, content: draft }));
     }
 
+    const handleUrlChange = (url: string) => {
+        setFormData(prev => ({...prev, imageUrl: url}));
+    }
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSaving(true);
@@ -137,15 +142,21 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
                     <Label htmlFor="excerpt">Excerpt</Label>
                     <Textarea id="excerpt" value={formData.excerpt} onChange={handleChange} />
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="imageUrl">Image URL</Label>
-                    <Input id="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/image.jpg" />
+                 <div className="space-y-2">
+                    <Label>Feature Image</Label>
+                    <FileUploader 
+                        onUrlChange={handleUrlChange}
+                        initialUrl={formData.imageUrl}
+                        uploadFileAction={uploadFile}
+                        uploadPath="blog-images"
+                    />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="content">Content</Label>
                     <Textarea id="content" value={formData.content} onChange={handleChange} rows={10} />
                 </div>
                 <DialogFooter>
+                    <Button variant="outline" onClick={closeDialog}>Cancel</Button>
                     <Button type="submit" disabled={isSaving}>
                         {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Save Post

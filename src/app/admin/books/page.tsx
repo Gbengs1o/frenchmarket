@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { addBook, deleteBook, editBook, getBooks } from '@/lib/data';
+import { addBook, deleteBook, editBook, getBooks, uploadFile } from '@/lib/data';
 import type { Book } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,7 +26,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import {
   AlertDialog,
@@ -45,6 +44,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, MoreHorizontal, Loader2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { FileUploader } from '@/components/file-uploader';
+
 
 function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (book: any) => Promise<void>, closeDialog: () => void }) {
     const [formData, setFormData] = useState({
@@ -63,6 +64,10 @@ function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (
         setFormData(prev => ({ ...prev, [id]: id === 'price' ? parseFloat(value) : value }));
     };
 
+    const handleUrlChange = (url: string) => {
+        setFormData(prev => ({...prev, imageUrl: url}));
+    }
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSaving(true);
@@ -79,35 +84,41 @@ function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (
     };
     
     return (
-        <form onSubmit={handleSubmit} className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="title" className="text-right">Title</Label>
-                <Input id="title" value={formData.title} onChange={handleChange} className="col-span-3" />
+        <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="title">Title</Label>
+                <Input id="title" value={formData.title} onChange={handleChange} />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="author" className="text-right">Author</Label>
-                <Input id="author" value={formData.author} onChange={handleChange} className="col-span-3" />
+            <div className="space-y-2">
+                <Label htmlFor="author">Author</Label>
+                <Input id="author" value={formData.author} onChange={handleChange} />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="category" className="text-right">Category</Label>
-                <Input id="category" value={formData.category} onChange={handleChange} className="col-span-3" />
+            <div className="space-y-2">
+                <Label htmlFor="category">Category</Label>
+                <Input id="category" value={formData.category} onChange={handleChange} />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="price" className="text-right">Price</Label>
-                <Input id="price" type="number" value={formData.price} onChange={handleChange} className="col-span-3" />
+            <div className="space-y-2">
+                <Label htmlFor="price">Price</Label>
+                <Input id="price" type="number" value={formData.price} onChange={handleChange} />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="imageUrl" className="text-right">Image URL</Label>
-                <Input id="imageUrl" value={formData.imageUrl} onChange={handleChange} className="col-span-3" placeholder="https://example.com/image.jpg"/>
+            <div className="space-y-2">
+                <Label>Cover Image</Label>
+                 <FileUploader 
+                    onUrlChange={handleUrlChange} 
+                    initialUrl={formData.imageUrl} 
+                    uploadFileAction={uploadFile}
+                    uploadPath="book-covers"
+                />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="description" className="text-right">Description</Label>
-                <Textarea id="description" value={formData.description} onChange={handleChange} className="col-span-3" />
+            <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea id="description" value={formData.description} onChange={handleChange} />
             </div>
             <DialogFooter>
+                 <Button variant="outline" onClick={closeDialog}>Cancel</Button>
                 <Button type="submit" disabled={isSaving}>
                     {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save changes
+                    Save
                 </Button>
             </DialogFooter>
         </form>
@@ -265,7 +276,7 @@ export default function BooksDashboardPage() {
         </CardContent>
       </Card>
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{editingBook ? 'Edit Book' : 'Add Book'}</DialogTitle>
             <DialogDescription>
