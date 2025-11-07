@@ -4,18 +4,21 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDown, Search, Circle } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Search, Circle } from 'lucide-react';
 import { FrenchMarketLogo } from '@/components/icons/french-market-logo';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 const slidesData = [
   {
     id: 1,
     number: '01',
-    year: '2024',
+    year: '2025',
     title: 'VOYAGE',
     subtitle: 'A Literary Journey',
     theme: 'CULTURE',
     color: 'hsl(var(--primary))',
+    buttonColor: 'hsl(var(--primary))',
     accentColor: 'hsl(var(--accent))',
     image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=2400&auto=format&fit=crop',
     quote: 'A book is a dream that you hold in your hands.',
@@ -24,11 +27,12 @@ const slidesData = [
   {
     id: 2,
     number: '02',
-    year: '2024',
+    year: '2025',
     title: 'ÉCRITURE',
     subtitle: 'The Art of Words',
     theme: 'LITERATURE',
     color: 'hsl(var(--secondary))',
+    buttonColor: 'hsl(var(--destructive))',
     accentColor: 'hsl(var(--accent))',
     image: 'https://images.unsplash.com/photo-1581338834612-2413644452a3?q=80&w=2400&auto=format&fit=crop',
     quote: 'Words build bridges into unexplored worlds.',
@@ -37,11 +41,12 @@ const slidesData = [
   {
     id: 3,
     number: '03',
-    year: '2024',
+    year: '2025',
     title: 'CULTURE',
     subtitle: 'Beyond the Pages',
     theme: 'INSIGHTS',
     color: 'hsl(var(--muted))',
+    buttonColor: 'hsl(var(--accent))',
     accentColor: 'hsl(var(--primary))',
     image: 'https://images.unsplash.com/photo-1619551131932-d59580459325?q=80&w=2400&auto=format&fit=crop',
     quote: 'Reading gives us someplace to go when we have to stay where we are.',
@@ -105,8 +110,15 @@ export function Hero() {
       navigate(e.deltaY > 0 ? 1 : -1);
     };
 
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    return () => window.removeEventListener('wheel', handleWheel);
+    const container = containerRef.current;
+    if (container) {
+      container.addEventListener('wheel', handleWheel, { passive: true });
+    }
+    return () => {
+      if (container) {
+        container.removeEventListener('wheel', handleWheel);
+      }
+    };
   }, []);
 
   // Touch navigation
@@ -252,7 +264,6 @@ export function Hero() {
               {currentSlide.details}
             </p>
           </div>
-
         </div>
 
         {/* Hero image with parallax */}
@@ -314,6 +325,21 @@ export function Hero() {
         ))}
       </div>
 
+       {/* Arrow Navigation */}
+       <div 
+          className="absolute bottom-24 right-10 z-50 flex items-center gap-1 rounded-full p-1 transition-colors duration-500"
+          style={{ backgroundColor: currentSlide.buttonColor }}
+        >
+            <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
+                <ArrowLeft className="h-5 w-5"/>
+                <span className="sr-only">Previous Slide</span>
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
+                <ArrowRight className="h-5 w-5" />
+                <span className="sr-only">Next Slide</span>
+            </Button>
+       </div>
+
       {/* Year and scroll indicator */}
       <div className="absolute bottom-10 right-10 z-50 text-right">
         <div 
@@ -339,5 +365,3 @@ export function Hero() {
     </div>
   );
 }
-
-    
