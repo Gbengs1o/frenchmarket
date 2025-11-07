@@ -1,5 +1,5 @@
 import { getBooks, getBlogPosts } from '@/lib/data';
-import { BeruitHero } from '@/components/home/hero';
+import BeruitHero from '@/components/home/hero';
 import { FeaturedBooks } from '@/app/home/featured-books';
 import { LatestPosts } from '@/app/home/latest-posts';
 
