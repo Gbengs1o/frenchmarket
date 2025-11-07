@@ -69,9 +69,9 @@ function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (
             await onSave(formData);
             toast({ title: 'Success', description: `Book ${book ? 'updated' : 'added'} successfully.` });
             closeDialog();
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            toast({ title: 'Error', description: 'Failed to save book.', variant: 'destructive' });
+            toast({ title: 'Error', description: error.message || 'Failed to save book.', variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -118,9 +118,15 @@ export default function BooksDashboardPage() {
 
     const fetchBooks = async () => {
         setIsLoading(true);
-        const fetchedBooks = await getBooks();
-        setBooks(fetchedBooks);
-        setIsLoading(false);
+        try {
+            const fetchedBooks = await getBooks();
+            setBooks(fetchedBooks);
+        } catch (error: any) {
+            console.error("Failed to fetch books:", error);
+            toast({ title: 'Error', description: error.message || 'Could not fetch books.', variant: 'destructive' });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     useEffect(() => {
@@ -148,9 +154,9 @@ export default function BooksDashboardPage() {
             await deleteBook(id);
             fetchBooks();
             toast({ title: 'Success', description: 'Book deleted successfully.' });
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            toast({ title: 'Error', description: 'Failed to delete book.', variant: 'destructive' });
+            toast({ title: 'Error', description: error.message || 'Failed to delete book.', variant: 'destructive' });
         }
     }
 
@@ -260,7 +266,7 @@ export default function BooksDashboardPage() {
             <DialogDescription>
               {editingBook ? 'Make changes to this book.' : 'Add a new book to your catalog.'}
             </DialogDescription>
-          </DialogHeader>
+          </Header>
           <BookForm book={editingBook} onSave={handleSave} closeDialog={closeDialog} />
         </DialogContent>
       </Dialog>

@@ -117,9 +117,9 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
             await onSave({ ...formData, date: new Date().toISOString() });
             toast({ title: 'Success', description: `Post ${post ? 'updated' : 'created'} successfully.` });
             closeDialog();
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            toast({ title: 'Error', description: 'Failed to save post.', variant: 'destructive' });
+            toast({ title: 'Error', description: error.message || 'Failed to save post.', variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -163,9 +163,15 @@ export default function BlogDashboardPage() {
     
     const fetchPosts = async () => {
         setIsLoading(true);
-        const fetchedPosts = await getBlogPosts();
-        setPosts(fetchedPosts);
-        setIsLoading(false);
+        try {
+            const fetchedPosts = await getBlogPosts();
+            setPosts(fetchedPosts);
+        } catch (error: any) {
+            console.error("Failed to fetch posts:", error);
+            toast({ title: 'Error', description: error.message || 'Could not fetch posts.', variant: 'destructive' });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     useEffect(() => {
@@ -193,9 +199,9 @@ export default function BlogDashboardPage() {
             await deletePost(id);
             fetchPosts();
             toast({ title: 'Success', description: 'Post deleted successfully.' });
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            toast({ title: 'Error', description: 'Failed to delete post.', variant: 'destructive' });
+            toast({ title: 'Error', description: error.message || 'Failed to delete post.', variant: 'destructive' });
         }
     };
 
