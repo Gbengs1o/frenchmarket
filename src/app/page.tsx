@@ -1,7 +1,7 @@
 import { getBooks, getBlogPosts } from '@/lib/data';
-import { Hero } from '@/components/home/hero';
-import { FeaturedBooks } from '@/components/home/featured-books';
-import { LatestPosts } from '@/components/home/latest-posts';
+import { BeruitHero } from '@/components/home/hero';
+import { FeaturedBooks } from '@/app/home/featured-books';
+import { LatestPosts } from '@/app/home/latest-posts';
 
 export default async function Home() {
   const allBooks = await getBooks();
@@ -12,7 +12,7 @@ export default async function Home() {
 
   return (
     <>
-      <Hero />
+      <BeruitHero />
       <div className="flex flex-col gap-16 md:gap-24">
         <FeaturedBooks books={featuredBooks} />
         <LatestPosts posts={latestPosts} />
