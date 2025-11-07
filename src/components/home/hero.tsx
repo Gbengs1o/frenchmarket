@@ -1,251 +1,363 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { ArrowDown, Search } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Search, Circle } from 'lucide-react';
 
-// --- Data for our two slides, meticulously matching the video ---
 const slidesData = [
   {
     id: 1,
-    shortNumber: '008',
-    longNumber: '0034',
-    mainTitle: 'Moment Essentiel -',
-    mainColor: 'bg-background', // Was 'bg-brand-yellow'
-    textColor: 'text-foreground', // Added for consistency
-    imageSrc: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=2124&auto=format&fit=crop',
-    imageAlt: 'Model in a green outfit',
-    sideNumber: '-800-',
-    bottomLeftTitle: 'BEAUTÉ SHOPPING',
-    bottomLeftSubtitle: 'Les 4 collabs beauté',
-    bottomLeftBg: 'bg-accent', // Was 'bg-brand-dark'
-    bottomLeftText: 'text-accent-foreground', // Was 'text-white'
-    bottomMiddleImage: 'https://images.unsplash.com/photo-1619551131932-d59580459325?q=80&w=1974&auto=format&fit=crop',
-    bottomMiddleImageAlt: 'Woman with a red rose',
-    bottomMiddleBarColor: 'bg-primary', // Was 'bg-brand-red'
-    bottomMiddleBarText: 'Editorial Review',
-    quote: 'Je suis surtout passionnée par les textes, les mots.',
-    rightBarNumber: '-0034-',
+    number: '01',
+    year: '2025',
+    title: 'RENAISSANCE',
+    subtitle: 'The Art of Modern Living',
+    theme: 'CULTURE',
+    color: '#FF6B35',
+    accentColor: '#FFA400',
+    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=2400&auto=format&fit=crop',
+    quote: 'Where creativity meets consciousness, beauty is born.',
+    details: 'Exploring the intersection of contemporary art, sustainable fashion, and digital expression.',
   },
   {
     id: 2,
-    shortNumber: '009',
-    longNumber: '0035',
-    mainTitle: 'Pensée Contemporaine',
-    mainColor: 'bg-primary', // Was 'bg-brand-red'
-    textColor: 'text-primary-foreground', // Added for consistency
-    imageSrc: 'https://images.unsplash.com/photo-1581338834612-2413644452a3?q=80&w=1964&auto=format&fit=crop',
-    imageAlt: 'Model with elegant jewelry',
-    sideNumber: '-600-',
-    bottomLeftTitle: 'CULTURE MUSIQUE',
-    bottomLeftSubtitle: 'Rencontre avec Vendredi sur',
-    bottomLeftBg: 'bg-accent', // Was 'bg-brand-dark'
-    bottomLeftText: 'text-accent-foreground', // Was 'text-white'
-    bottomMiddleImage: 'https://images.unsplash.com/photo-1590293291803-39d6d337a4a9?q=80&w=1974&auto=format&fit=crop',
-    bottomMiddleImageAlt: 'Woman in a straw hat',
-    bottomMiddleBarColor: 'bg-background', // Was 'bg-brand-yellow'
-    bottomMiddleBarText: 'Literary Supplement',
-    quote: "J'essaye simplement de raconter ce que je ressens",
-    rightBarNumber: '-0035-',
+    number: '02',
+    year: '2025',
+    title: 'KINETIC',
+    subtitle: 'Motion in Stillness',
+    theme: 'DESIGN',
+    color: '#4ECDC4',
+    accentColor: '#556270',
+    image: 'https://images.unsplash.com/photo-1581338834612-2413644452a3?q=80&w=2400&auto=format&fit=crop',
+    quote: 'Every moment captured is a universe frozen in time.',
+    details: 'A journey through minimalist architecture, kinetic sculpture, and the poetry of space.',
+  },
+  {
+    id: 3,
+    number: '03',
+    year: '2025',
+    title: 'ETHEREAL',
+    subtitle: 'Beyond the Surface',
+    theme: 'FASHION',
+    color: '#95E1D3',
+    accentColor: '#F38181',
+    image: 'https://images.unsplash.com/photo-1619551131932-d59580459325?q=80&w=2400&auto=format&fit=crop',
+    quote: 'Fashion is the armor to survive everyday reality.',
+    details: 'Deconstructing haute couture, streetwear evolution, and the future of textile innovation.',
   },
 ];
 
-
-// --- Reusable Header Component ---
-const Header = ({ textColor = 'text-foreground' }) => (
-    <header className={`absolute top-0 left-0 right-0 z-20 p-6 md:p-8 ${textColor}`}>
-      <div className="mx-auto flex items-center justify-between text-inherit">
-        <a href="/" className="text-2xl md:text-3xl font-bold tracking-wider">BERUIT</a>
-        <button className="hover:opacity-70 transition-opacity">
-          <Search size={22} strokeWidth={1.5} />
-        </button>
-      </div>
-    </header>
-);
-
-// --- Individual Slide Component (for layout accuracy) ---
-const Slide = ({ slide }) => {
-    const textColor = slide.textColor || 'text-foreground';
-    return (
-        <div className="absolute inset-0 w-full h-full">
-            {/* Full-page grid layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 grid-rows-6 h-full w-full">
-                <Header textColor={textColor}/>
-                
-                {/* Top Main Section - Yellow/Red block with main title */}
-                <div className={`lg:col-span-8 row-span-4 ${slide.mainColor} p-8 md:p-12 lg:p-16 flex flex-col justify-between relative`}>
-                    <div className={`flex justify-between items-start ${textColor}`}>
-                        <h1 className="font-headline text-6xl md:text-7xl lg:text-9xl font-black leading-[0.9] tracking-tight">
-                            {slide.shortNumber}/<br />{slide.mainTitle}
-                        </h1>
-                        <span className="hidden lg:block writing-mode-vertical-rl transform rotate-180 font-bold text-xl tracking-[0.3em] opacity-80">
-                            {slide.sideNumber}
-                        </span>
-                    </div>
-                    
-                    {/* Credits grid at bottom */}
-                    <div className={`hidden md:grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 text-xs ${textColor} opacity-60 mt-auto`}>
-                        {[...Array(4)].map((_, i) => (
-                            <div key={i} className="space-y-1">
-                                <p className="font-bold tracking-wide">Creatives Ron Asad</p>
-                                <p className="tracking-wide">Talent Te Matthew</p>
-                                <p className="tracking-wide">Castings Cellings</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Main Hero Image - Top Right */}
-                <div className="hidden lg:block lg:col-span-4 row-span-4 relative overflow-hidden">
-                    <img 
-                        src={slide.imageSrc} 
-                        alt={slide.imageAlt} 
-                        className="absolute inset-0 w-full h-full object-cover" 
-                    />
-                </div>
-
-                {/* Bottom Left - Dark block with editorial info */}
-                <div className={`lg:col-span-3 row-span-2 ${slide.bottomLeftBg} ${slide.bottomLeftText} p-8 lg:p-10 flex flex-col justify-between relative`}>
-                    <div className="absolute top-6 right-6 font-mono text-xs tracking-[0.2em] opacity-60">
-                        -{slide.longNumber}-
-                    </div>
-                    <div>
-                        <p className="text-xs tracking-[0.3em] font-semibold mb-3 opacity-80">
-                            {slide.bottomLeftTitle}
-                        </p>
-                        <h2 className="font-headline text-3xl lg:text-4xl font-bold leading-tight">
-                            {slide.bottomLeftSubtitle}
-                        </h2>
-                    </div>
-                    <p className="text-xs leading-relaxed opacity-70 max-w-xs mt-6">
-                        In this edition, we explore the convergence of beauty and art through four unique brand collaborations that redefine modern aesthetics.
-                    </p>
-                </div>
-
-                {/* Bottom Middle - Image with colored bar */}
-                <div className="hidden md:grid grid-cols-5 lg:col-span-3 row-span-2">
-                    <div className="col-span-1 bg-accent text-accent-foreground flex items-center justify-center font-mono text-sm tracking-[0.2em] font-bold">
-                        {slide.shortNumber}
-                    </div>
-                    <div className="col-span-4 bg-white flex flex-col">
-                        <div className="relative flex-1 overflow-hidden">
-                            <img 
-                                src={slide.bottomMiddleImage} 
-                                alt={slide.bottomMiddleImageAlt} 
-                                className="absolute inset-0 w-full h-full object-cover" 
-                            />
-                        </div>
-                        <div className={`${slide.bottomMiddleBarColor} h-16 flex items-center justify-center text-sm font-bold tracking-wider`}>
-                            {slide.bottomMiddleBarText}
-                        </div>
-                    </div>
-                </div>
-                
-                {/* Bottom Right - Quote block */}
-                <div className="lg:col-span-5 row-span-2 bg-card p-8 lg:p-12 flex flex-col justify-between relative text-card-foreground">
-                    <div className="absolute top-6 right-6 font-mono text-xs tracking-[0.2em] opacity-40 hidden lg:block">
-                        -{slide.longNumber}-
-                    </div>
-                    
-                    <div className="flex justify-between w-full text-[10px] font-mono tracking-wider opacity-40 mb-4">
-                        <div className="space-x-2">
-                            <span>instagram</span>
-                            <span>/</span>
-                            <span>facebook</span>
-                            <span>/</span>
-                            <span>vk</span>
-                        </div>
-                    </div>
-                    
-                    <p className="font-headline text-3xl lg:text-5xl font-bold leading-tight my-auto max-w-2xl">
-                        {slide.quote}
-                    </p>
-                    
-                    <div className="flex justify-between w-full text-[10px] font-mono tracking-wider opacity-40 mt-4">
-                        <div className="space-x-2">
-                            <span>instagram</span>
-                            <span>/</span>
-                            <span>facebook</span>
-                            <span>/</span>
-                            <span>vk</span>
-                        </div>
-                        <span>whatsapp</span>
-                    </div>
-                </div>
-
-                {/* Far Right Vertical Bar */}
-                <div className={`hidden lg:flex lg:col-span-1 row-span-6 ${slide.mainColor} items-center justify-between p-6 flex-col ${textColor}`}>
-                    <span className="font-mono text-xs tracking-[0.3em] writing-mode-vertical-rl transform rotate-180">
-                        contact@beruit.io
-                    </span>
-                    <span className="font-mono text-xs tracking-[0.2em] opacity-60 writing-mode-vertical-rl transform rotate-180">
-                        -{slide.longNumber}-
-                    </span>
-                    <ArrowDown size={20} strokeWidth={2} className="opacity-60" />
-                </div>
-            </div>
-        </div>
-    );
-};
-
-// --- The Main Hero Component (Controller) ---
-export function BeruitHero() {
+export default function BeruitHero() {
   const [index, setIndex] = useState(0);
-  const [scrollThrottle, setScrollThrottle] = useState(false);
-  const [slideStyle, setSlideStyle] = useState({});
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [direction, setDirection] = useState(1);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const containerRef = useRef(null);
+  const throttleRef = useRef(false);
+  const touchStartRef = useRef(null);
 
+  const currentSlide = slidesData[index];
+  const nextIndex = (index + 1) % slidesData.length;
+  const prevIndex = (index - 1 + slidesData.length) % slidesData.length;
+
+  // Mouse parallax effect
   useEffect(() => {
-    const handleScroll = (e) => {
-      // Only respond to significant vertical scrolling
-      if (Math.abs(e.deltaY) < 20 || scrollThrottle) return;
-      
-      // Throttle scroll events to prevent multiple triggers
-      setScrollThrottle(true);
-      setTimeout(() => setScrollThrottle(false), 1200);
-
-      // Scroll down = next slide, scroll up = previous slide
-      if (e.deltaY > 0) {
-        setIndex((prevIndex) => (prevIndex + 1) % slidesData.length);
-      } else {
-        setIndex((prevIndex) => (prevIndex - 1 + slidesData.length) % slidesData.length);
+    const handleMouseMove = (e) => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        setMousePosition({ x: x * 20, y: y * 20 });
       }
     };
 
-    window.addEventListener('wheel', handleScroll, { passive: true });
-    return () => window.removeEventListener('wheel', handleScroll);
-  }, [scrollThrottle]);
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
-  // Update slide position based on index
+  // Navigation function
+  const navigate = (dir) => {
+    if (throttleRef.current) return;
+    
+    throttleRef.current = true;
+    setIsTransitioning(true);
+    setDirection(dir);
+    
+    setTimeout(() => {
+      if (dir > 0) {
+        setIndex((prev) => (prev + 1) % slidesData.length);
+      } else {
+        setIndex((prev) => (prev - 1 + slidesData.length) % slidesData.length);
+      }
+      setIsTransitioning(false);
+    }, 600);
+    
+    setTimeout(() => {
+      throttleRef.current = false;
+    }, 1400);
+  };
+
+  // Wheel navigation
   useEffect(() => {
-    setSlideStyle({
-      transform: `translateX(-${index * 100}%)`,
-      transition: 'transform 1.2s cubic-bezier(0.65, 0, 0.35, 1)',
-    });
-  }, [index]);
+    const handleWheel = (e) => {
+      if (Math.abs(e.deltaY) < 10) return;
+      navigate(e.deltaY > 0 ? 1 : -1);
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    return () => window.removeEventListener('wheel', handleWheel);
+  }, []);
+
+  // Touch navigation
+  useEffect(() => {
+    const handleTouchStart = (e) => {
+      touchStartRef.current = e.touches[0].clientX;
+    };
+
+    const handleTouchEnd = (e) => {
+      if (!touchStartRef.current) return;
+      const diff = touchStartRef.current - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 50) {
+        navigate(diff > 0 ? 1 : -1);
+      }
+      touchStartRef.current = null;
+    };
+
+    window.addEventListener('touchstart', handleTouchStart);
+    window.addEventListener('touchend', handleTouchEnd);
+    return () => {
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, []);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-background">
-      {/* Container for all slides */}
-      <div className="relative h-full w-full">
+    <div 
+      ref={containerRef}
+      className="relative h-screen w-full overflow-hidden bg-black"
+      style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
+    >
+      {/* Background gradient animation */}
+      <div 
+        className="absolute inset-0 opacity-30 transition-all duration-1000"
+        style={{
+          background: `radial-gradient(circle at ${50 + mousePosition.x}% ${50 + mousePosition.y}%, ${currentSlide.color}, ${currentSlide.accentColor}, #000000)`,
+        }}
+      />
+
+      {/* Grain texture overlay */}
+      <div 
+        className="absolute inset-0 opacity-[0.03] mix-blend-overlay pointer-events-none"
+        style={{
+          backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' /%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\' /%3E%3C/svg%3E")',
+        }}
+      />
+
+      {/* Header */}
+      <header className="absolute top-0 left-0 right-0 z-50 p-6 md:p-10">
+        <div className="flex items-center justify-between">
+          <div 
+            className="text-3xl md:text-4xl font-bold tracking-tighter text-white"
+            style={{ 
+              fontWeight: 900,
+              letterSpacing: '-0.05em',
+            }}
+          >
+            BERUIT
+          </div>
+          
+          <div className="flex items-center gap-8">
+            <button className="text-white/60 hover:text-white transition-colors duration-300">
+              <Search size={24} strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main content */}
+      <div className="relative h-full w-full flex items-center justify-center">
+        
+        {/* Central content area */}
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 w-full">
+          
+          {/* Number indicator */}
+          <div 
+            className="absolute -top-20 left-0 text-white/20 font-bold tracking-tighter leading-none transition-all duration-700"
+            style={{
+              fontSize: 'clamp(120px, 20vw, 280px)',
+              fontWeight: 900,
+              transform: isTransitioning ? `translateY(${direction * 100}px)` : 'translateY(0)',
+              opacity: isTransitioning ? 0 : 1,
+            }}
+          >
+            {currentSlide.number}
+          </div>
+
+          {/* Main title */}
+          <div className="mb-8 md:mb-12 overflow-hidden">
+            <h1 
+              className="text-white font-black tracking-tighter leading-[0.85] transition-all duration-700"
+              style={{
+                fontSize: 'clamp(60px, 12vw, 180px)',
+                fontWeight: 900,
+                transform: isTransitioning ? `translateY(${direction * 100}%)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+            >
+              {currentSlide.title}
+            </h1>
+          </div>
+
+          {/* Subtitle and theme */}
+          <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 mb-12 overflow-hidden">
+            <div
+              className="transition-all duration-700 delay-100"
+              style={{
+                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+            >
+              <p className="text-2xl md:text-4xl text-white/90 font-light tracking-tight">
+                {currentSlide.subtitle}
+              </p>
+            </div>
+            <div
+              className="transition-all duration-700 delay-150"
+              style={{
+                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+            >
+              <span 
+                className="inline-block px-6 py-2 text-sm font-bold tracking-widest"
+                style={{
+                  backgroundColor: currentSlide.color,
+                  color: '#000',
+                }}
+              >
+                {currentSlide.theme}
+              </span>
+            </div>
+          </div>
+
+          {/* Quote */}
+          <div className="max-w-3xl mb-16 overflow-hidden">
+            <p 
+              className="text-xl md:text-2xl text-white/70 font-light leading-relaxed italic transition-all duration-700 delay-200"
+              style={{
+                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+            >
+              "{currentSlide.quote}"
+            </p>
+          </div>
+
+          {/* Details */}
+          <div className="max-w-2xl overflow-hidden">
+            <p 
+              className="text-sm md:text-base text-white/50 leading-relaxed transition-all duration-700 delay-300"
+              style={{
+                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+            >
+              {currentSlide.details}
+            </p>
+          </div>
+
+        </div>
+
+        {/* Hero image with parallax */}
         <div 
-          className="flex h-full w-full" 
+          className="absolute right-0 top-0 w-full md:w-1/2 h-full overflow-hidden"
           style={{
-            width: `${slidesData.length * 100}%`,
-            ...slideStyle
+            clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
           }}
         >
-          {slidesData.map((slide) => (
-            <div key={slide.id} className="relative flex-shrink-0" style={{ width: `${100 / slidesData.length}%` }}>
-              <Slide slide={slide} />
-            </div>
-          ))}
+          <div
+            className="absolute inset-0 transition-all duration-1000"
+            style={{
+              transform: `translate(${mousePosition.x}px, ${mousePosition.y}px) scale(${isTransitioning ? 1.1 : 1.05})`,
+              opacity: isTransitioning ? 0.3 : 1,
+            }}
+          >
+            <img
+              src={currentSlide.image}
+              alt={currentSlide.title}
+              className="w-full h-full object-cover"
+              style={{
+                filter: 'grayscale(0.3) contrast(1.1)',
+              }}
+            />
+            <div 
+              className="absolute inset-0 mix-blend-multiply transition-opacity duration-1000"
+              style={{ 
+                backgroundColor: currentSlide.color,
+                opacity: 0.4,
+              }}
+            />
+          </div>
         </div>
+
       </div>
-      
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 text-xs tracking-widest opacity-50 text-foreground">
-        <span>SCROLL</span>
-        <ArrowDown size={16} className="animate-bounce" />
+
+      {/* Navigation dots */}
+      <div className="absolute bottom-10 left-10 z-50 flex gap-3">
+        {slidesData.map((slide, i) => (
+          <button
+            key={slide.id}
+            onClick={() => {
+              if (i !== index) {
+                setDirection(i > index ? 1 : -1);
+                navigate(i > index ? 1 : -1);
+              }
+            }}
+            className="group relative"
+          >
+            <Circle
+              size={12}
+              className="transition-all duration-300"
+              fill={i === index ? currentSlide.color : 'transparent'}
+              stroke={i === index ? currentSlide.color : 'rgba(255,255,255,0.3)'}
+              strokeWidth={2}
+            />
+          </button>
+        ))}
       </div>
+
+      {/* Year and scroll indicator */}
+      <div className="absolute bottom-10 right-10 z-50 text-right">
+        <div 
+          className="text-6xl md:text-8xl font-black text-white/10 leading-none mb-2 transition-all duration-700"
+          style={{
+            transform: isTransitioning ? `translateY(${direction * 20}px)` : 'translateY(0)',
+            opacity: isTransitioning ? 0 : 1,
+          }}
+        >
+          {currentSlide.year}
+        </div>
+        <div className="text-xs text-white/40 tracking-widest">SCROLL TO EXPLORE</div>
+      </div>
+
+      {/* Animated color accent */}
+      <div 
+        className="absolute top-1/2 left-0 w-2 h-32 -translate-y-1/2 transition-all duration-700"
+        style={{
+          backgroundColor: currentSlide.accentColor,
+          transform: `translateY(-50%) scaleY(${isTransitioning ? 0 : 1})`,
+        }}
+      />
+
     </div>
   );
 }
