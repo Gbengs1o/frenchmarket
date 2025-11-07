@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Search, Circle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowDown, Search, Circle } from 'lucide-react';
 
 const slidesData = [
   {
@@ -46,6 +47,7 @@ const slidesData = [
     details: 'Immerse yourself in the art, history, and ideas that shape the Francophone world.',
   },
 ];
+
 
 export function Hero() {
   const [index, setIndex] = useState(0);
@@ -104,7 +106,7 @@ export function Hero() {
 
     window.addEventListener('wheel', handleWheel, { passive: true });
     return () => window.removeEventListener('wheel', handleWheel);
-  }, [navigate]);
+  }, []);
 
   // Touch navigation
   useEffect(() => {
@@ -127,7 +129,7 @@ export function Hero() {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [navigate]);
+  }, []);
 
   // Keyboard navigation
   useEffect(() => {
@@ -138,12 +140,12 @@ export function Hero() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate]);
+  }, []);
 
   return (
     <div 
       ref={containerRef}
-      className="relative h-screen w-full overflow-hidden bg-background"
+      className="relative h-[calc(100vh-4rem)] w-full overflow-hidden bg-background top-16"
       style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
     >
       {/* Background gradient animation */}
@@ -161,29 +163,7 @@ export function Hero() {
           backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' /%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\' /%3E%3C/svg%3E")',
         }}
       />
-
-      {/* Header */}
-      <header className="absolute top-0 left-0 right-0 z-50 p-6 md:p-10">
-        <div className="flex items-center justify-between">
-          <Link 
-            href="/"
-            className="text-3xl md:text-4xl font-bold tracking-tighter text-foreground"
-            style={{ 
-              fontWeight: 900,
-              letterSpacing: '-0.05em',
-            }}
-          >
-            FrenchMarket
-          </Link>
-          
-          <div className="flex items-center gap-8">
-             <Link href="/shop" className="text-foreground/80 hover:text-foreground transition-colors duration-300">
-                <Search size={24} strokeWidth={1.5} />
-            </Link>
-          </div>
-        </div>
-      </header>
-
+      
       {/* Main content */}
       <div className="relative h-full w-full flex items-center justify-center">
         

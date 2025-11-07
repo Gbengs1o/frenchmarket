@@ -15,7 +15,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
-  const isHomePage = pathname === '/';
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -32,7 +31,7 @@ export default function RootLayout({
         <FirebaseClientProvider>
           <CartProvider>
             <div className="relative flex min-h-screen flex-col">
-              {!isHomePage && <SiteHeader />}
+              <SiteHeader />
               <main className="flex-1">{children}</main>
               <SiteFooter />
             </div>
