@@ -1,19 +1,32 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { getBooks } from '@/lib/data';
 import type { Book } from '@/lib/types';
 import { BookCard } from '@/components/book-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-
-const allBooks = getBooks();
-const categories = ['All', ...Array.from(new Set(allBooks.map(b => b.category)))];
+import { Skeleton } from '@/components/ui/skeleton';
+import { Loader2 } from 'lucide-react';
 
 export default function ShopPage() {
+  const [allBooks, setAllBooks] = useState<Book[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState('All');
   const [sortBy, setSortBy] = useState('title-asc');
+
+  useEffect(() => {
+    const fetchBooks = async () => {
+      setIsLoading(true);
+      const books = await getBooks();
+      setAllBooks(books);
+      setIsLoading(false);
+    };
+    fetchBooks();
+  }, []);
+
+  const categories = useMemo(() => ['All', ...Array.from(new Set(allBooks.map(b => b.category)))], [allBooks]);
 
   const filteredAndSortedBooks = useMemo(() => {
     let books = allBooks.filter(book =>
@@ -41,7 +54,7 @@ export default function ShopPage() {
     });
 
     return books;
-  }, [searchTerm, category, sortBy]);
+  }, [allBooks, searchTerm, category, sortBy]);
 
   return (
     <div className="container mx-auto px-4 py-16">
@@ -59,7 +72,7 @@ export default function ShopPage() {
           onChange={(e) => setSearchTerm(e.target.value)}
           className="md:col-span-1"
         />
-        <Select value={category} onValueChange={setCategory}>
+        <Select value={category} onValueChange={setCategory} disabled={isLoading}>
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Filter by category" />
           </SelectTrigger>
@@ -69,7 +82,7 @@ export default function ShopPage() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={sortBy} onValueChange={setSortBy}>
+        <Select value={sortBy} onValueChange={setSortBy} disabled={isLoading}>
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
@@ -82,7 +95,17 @@ export default function ShopPage() {
         </Select>
       </div>
 
-      {filteredAndSortedBooks.length > 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="space-y-2">
+                    <Skeleton className="h-[300px] w-full" />
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                </div>
+            ))}
+        </div>
+      ) : filteredAndSortedBooks.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
           {filteredAndSortedBooks.map(book => (
             <BookCard key={book.id} book={book} />

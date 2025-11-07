@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "Book": {
+      "title": "Book",
+      "description": "Represents a book in the store's catalog.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the book."
+        },
+        "author": {
+          "type": "string",
+          "description": "The author of the book."
+        },
+        "description": {
+          "type": "string",
+          "description": "A summary of the book."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the book."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category the book belongs to."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "The URL for the book's cover image."
+        },
+        "imageHint": {
+          "type": "string",
+          "description": "AI hint for the book's cover image."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly version of the title."
+        }
+      },
+      "required": ["title", "author", "price", "slug"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Represents a blog post.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the blog post."
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "A short summary of the post."
+        },
+        "content": {
+          "type": "string",
+          "description": "The full content of the post."
+        },
+        "author": {
+          "type": "string",
+          "description": "The author of the post."
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The publication date of the post."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "The URL for the post's feature image."
+        },
+        "imageHint": {
+          "type": "string",
+          "description": "AI hint for the post's feature image."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly version of the title."
+        }
+      },
+      "required": ["title", "excerpt", "content", "author", "date", "slug"]
+    }
+  },
+  "auth": {
+    "providers": []
+  },
+  "firestore": {
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Holds all the books available in the store."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Holds all the blog posts."
+    }
+  }
+}

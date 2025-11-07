@@ -1,17 +1,19 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { getBooks } from '@/lib/data';
+import { getBooks, getBlogPosts } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
 import { BookCard } from '@/components/book-card';
 import { Button } from '@/components/ui/button';
 import { BlogPostCard } from '@/components/blog-post-card';
-import { getBlogPosts } from '@/lib/data';
 
-export default function Home() {
-  const featuredBooks = getBooks().slice(0, 4);
-  const latestPosts = getBlogPosts().slice(0, 2);
+export default async function Home() {
+  const allBooks = await getBooks();
+  const allPosts = await getBlogPosts();
+  
+  const featuredBooks = allBooks.slice(0, 4);
+  const latestPosts = allPosts.slice(0, 2);
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-1');
 
   return (

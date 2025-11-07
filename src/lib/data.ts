@@ -1,145 +1,111 @@
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Book, Post } from './types';
+import { initializeFirebase } from '@/firebase';
+import { collection, getDocs, getDoc, doc, addDoc, setDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
 
-const booksData: Book[] = [
-  {
-    id: '1',
-    slug: 'l-etranger',
-    title: 'L\'Étranger',
-    author: 'Albert Camus',
-    description: 'A gripping novel about a man who is emotionally detached from society.',
-    price: 15.99,
-    category: 'Classic',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'book-1')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'book-1')?.imageHint || '',
-  },
-  {
-    id: '2',
-    slug: 'le-petit-prince',
-    title: 'Le Petit Prince',
-    author: 'Antoine de Saint-Exupéry',
-    description: 'A timeless story about a young prince who travels the universe.',
-    price: 12.50,
-    category: 'Children',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'book-5')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'book-5')?.imageHint || '',
-  },
-  {
-    id: '3',
-    slug: 'vingt-mille-lieues-sous-les-mers',
-    title: 'Vingt mille lieues sous les mers',
-    author: 'Jules Verne',
-    description: 'An adventure novel that takes you deep into the ocean with Captain Nemo.',
-    price: 18.00,
-    category: 'Adventure',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'book-3')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'book-3')?.imageHint || '',
-  },
-  {
-    id: '4',
-    slug: 'la-gloire-de-mon-pere',
-    title: 'La Gloire de mon Père',
-    author: 'Marcel Pagnol',
-    description: 'A heartwarming memoir about childhood summers in Provence.',
-    price: 14.75,
-    category: 'Memoir',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'book-7')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'book-7')?.imageHint || '',
-  },
-  {
-    id: '5',
-    slug: 'le-deuxieme-sexe',
-    title: 'Le Deuxième Sexe',
-    author: 'Simone de Beauvoir',
-    description: 'A foundational text of second-wave feminism.',
-    price: 25.00,
-    category: 'Non-Fiction',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'book-6')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'book-6')?.imageHint || '',
-  },
-  {
-    id: '6',
-    slug: 'les-miserables',
-    title: 'Les Misérables',
-    author: 'Victor Hugo',
-    description: 'An epic historical novel that follows the lives of several characters in 19th-century France.',
-    price: 29.99,
-    category: 'Classic',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'book-1')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'book-1')?.imageHint || '',
-  },
-  {
-    id: '7',
-    slug: 'candide',
-    title: 'Candide',
-    author: 'Voltaire',
-    description: 'A French satire that criticizes Leibniz\'s philosophy of optimism.',
-    price: 11.99,
-    category: 'Classic',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'book-2')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'book-2')?.imageHint || '',
-  },
-  {
-    id: '8',
-    slug: 'les-fleurs-du-mal',
-    title: 'Les Fleurs du Mal',
-    author: 'Charles Baudelaire',
-    description: 'A volume of French poetry that captures the changing nature of beauty in modern Paris.',
-    price: 16.50,
-    category: 'Poetry',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'book-8')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'book-8')?.imageHint || '',
-  },
-];
+// Helper function to create a slug from a title
+const createSlug = (title: string) => {
+    return title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
+};
 
-const blogPostsData: Post[] = [
-  {
-    id: '1',
-    slug: 'why-learn-french-in-nigeria',
-    title: 'Why Learning French is a Superpower in Nigeria',
-    excerpt: 'Discover the professional and personal benefits of becoming bilingual in a country surrounded by Francophone neighbors.',
-    content: 'Full content of the blog post about learning French in Nigeria. It would discuss economic ties, cultural exchange, and personal growth opportunities.',
-    author: 'Admin',
-    date: '2023-10-26T10:00:00Z',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'blog-1')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'blog-1')?.imageHint || '',
-  },
-  {
-    id: '2',
-    slug: 'exploring-camus',
-    title: 'A Beginner\'s Guide to Albert Camus',
-    excerpt: 'Dive into the world of one of the most influential philosophers and writers of the 20th century.',
-    content: 'Full content of the blog post exploring Albert Camus\'s major works and philosophical ideas, such as absurdism.',
-    author: 'Admin',
-    date: '2023-11-05T14:30:00Z',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'blog-2')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'blog-2')?.imageHint || '',
-  },
-  {
-    id: '3',
-    slug: 'a-taste-of-paris',
-    title: 'A Taste of Paris: Beyond the Eiffel Tower',
-    excerpt: 'From hidden bookstores to quaint cafes, we explore the literary heart of Paris.',
-    content: 'Full content about Parisian culture, focusing on its rich literary history and places that book lovers would enjoy.',
-    author: 'Admin',
-    date: '2023-11-15T11:00:00Z',
-    imageUrl: PlaceHolderImages.find(p => p.id === 'blog-3')?.imageUrl || '',
-    imageHint: PlaceHolderImages.find(p => p.id === 'blog-3')?.imageHint || '',
-  },
-];
+// --- Book Functions ---
 
-export function getBooks(): Book[] {
-  return booksData;
+export async function getBooks(): Promise<Book[]> {
+  const { firestore } = initializeFirebase();
+  const booksCol = collection(firestore, 'books');
+  const bookSnapshot = await getDocs(booksCol);
+  const bookList = bookSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Book));
+  return bookList;
 }
 
-export function getBookBySlug(slug: string): Book | undefined {
-  return booksData.find(book => book.slug === slug);
+export async function getBookBySlug(slug: string): Promise<Book | undefined> {
+  const { firestore } = initializeFirebase();
+  const booksCol = collection(firestore, 'books');
+  const q = query(booksCol, where("slug", "==", slug), limit(1));
+  const bookSnapshot = await getDocs(q);
+  if (bookSnapshot.empty) {
+    return undefined;
+  }
+  const bookDoc = bookSnapshot.docs[0];
+  return { id: bookDoc.id, ...bookDoc.data() } as Book;
 }
 
-export function getBlogPosts(): Post[] {
-  return blogPostsData;
+export async function addBook(bookData: Omit<Book, 'id' | 'slug' | 'imageUrl' | 'imageHint'>): Promise<string> {
+  const { firestore } = initializeFirebase();
+  const slug = createSlug(bookData.title);
+  const newBook: Omit<Book, 'id'> = {
+    ...bookData,
+    slug,
+    imageUrl: 'https://picsum.photos/seed/newbook/600/800',
+    imageHint: 'new book',
+  }
+  const docRef = await addDoc(collection(firestore, 'books'), newBook);
+  return docRef.id;
 }
 
-export function getPostBySlug(slug: string): Post | undefined {
-  return blogPostsData.find(post => post.slug === slug);
+export async function editBook(bookData: Book): Promise<void> {
+  const { firestore } = initializeFirebase();
+  const bookRef = doc(firestore, 'books', bookData.id);
+  // Make a copy to avoid passing the id field to Firestore
+  const { id, ...dataToSave } = bookData;
+  const slug = createSlug(dataToSave.title);
+  await setDoc(bookRef, { ...dataToSave, slug }, { merge: true });
+}
+
+export async function deleteBook(id: string): Promise<void> {
+  const { firestore } = initializeFirebase();
+  await deleteDoc(doc(firestore, 'books', id));
+}
+
+
+// --- Blog Post Functions ---
+
+export async function getBlogPosts(): Promise<Post[]> {
+  const { firestore } = initializeFirebase();
+  const postsCol = collection(firestore, 'posts');
+  const postSnapshot = await getDocs(postsCol);
+  const postList = postSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Post));
+  // Sort posts by date descending
+  postList.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  return postList;
+}
+
+export async function getPostBySlug(slug: string): Promise<Post | undefined> {
+  const { firestore } = initializeFirebase();
+  const postsCol = collection(firestore, 'posts');
+  const q = query(postsCol, where("slug", "==", slug), limit(1));
+  const postSnapshot = await getDocs(q);
+  if (postSnapshot.empty) {
+      return undefined;
+  }
+  const postDoc = postSnapshot.docs[0];
+  return { id: postDoc.id, ...postDoc.data() } as Post;
+}
+
+
+export async function addPost(postData: Omit<Post, 'id' | 'slug' | 'imageUrl' | 'imageHint'>): Promise<string> {
+  const { firestore } = initializeFirebase();
+  const slug = createSlug(postData.title);
+  const newPost: Omit<Post, 'id'> = {
+    ...postData,
+    slug,
+    imageUrl: 'https://picsum.photos/seed/newpost/1200/800',
+    imageHint: 'new post',
+    date: new Date().toISOString(),
+  }
+  const docRef = await addDoc(collection(firestore, 'posts'), newPost);
+  return docRef.id;
+}
+
+export async function editPost(postData: Post): Promise<void> {
+  const { firestore } = initializeFirebase();
+  const postRef = doc(firestore, 'posts', postData.id);
+  const { id, ...dataToSave } = postData;
+  const slug = createSlug(dataToSave.title);
+  await setDoc(postRef, { ...dataToSave, slug }, { merge: true });
+}
+
+export async function deletePost(id: string): Promise<void> {
+  const { firestore } = initializeFirebase();
+  await deleteDoc(doc(firestore, 'posts', id));
 }

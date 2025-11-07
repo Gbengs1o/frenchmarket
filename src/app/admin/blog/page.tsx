@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useActionState } from 'react';
 import { useFormState } from 'react-dom';
-import { getBlogPosts } from '@/lib/data';
+import { addPost, deletePost, editPost, getBlogPosts } from '@/lib/data';
 import type { Post } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,26 +43,19 @@ import { generateDraftAction } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
-const initialPosts = getBlogPosts();
-
 function AiDraftGenerator({ onDraftGenerated }: { onDraftGenerated: (draft: string) => void }) {
-    const initialState = { message: null, draft: '', errors: {} };
-    const [state, dispatch] = useFormState(generateDraftAction, initialState);
+    const initialState = { message: null, draft: '', errors: null };
+    const [state, dispatch, isSubmitting] = useActionState(generateDraftAction, initialState);
     const { toast } = useToast();
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    
-    const handleFormAction = async (formData: FormData) => {
-        setIsSubmitting(true);
-        const result = await generateDraftAction(state, formData);
-        setIsSubmitting(false);
 
-        if (result?.draft) {
-            onDraftGenerated(result.draft);
+    useEffect(() => {
+        if (state.draft) {
+            onDraftGenerated(state.draft);
             toast({ title: "Success", description: "AI draft has been generated and added to the content." });
-        } else if (result?.message && !result.draft) {
-             toast({ title: "Error", description: result.message, variant: 'destructive' });
+        } else if (state.message && !state.draft) {
+             toast({ title: "Error", description: state.message, variant: 'destructive' });
         }
-    };
+    }, [state]);
     
     return (
         <Card className="bg-muted/50">
@@ -71,7 +64,7 @@ function AiDraftGenerator({ onDraftGenerated }: { onDraftGenerated: (draft: stri
                 <CardDescription>Generate a starting point for your blog post.</CardDescription>
             </CardHeader>
             <CardContent>
-                <form action={handleFormAction} className="space-y-4">
+                <form action={dispatch} className="space-y-4">
                     <div>
                         <Label htmlFor="topic">Topic or Keywords</Label>
                         <Input id="topic" name="topic" placeholder="e.g., 'The influence of Victor Hugo'" />
@@ -98,14 +91,15 @@ function AiDraftGenerator({ onDraftGenerated }: { onDraftGenerated: (draft: stri
     );
 }
 
-
-function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (post: any) => void, closeDialog: () => void }) {
+function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (post: any) => Promise<void>, closeDialog: () => void }) {
     const [formData, setFormData] = useState({
         title: post?.title || '',
         author: post?.author || 'Admin',
         excerpt: post?.excerpt || '',
         content: post?.content || ''
     });
+    const [isSaving, setIsSaving] = useState(false);
+    const { toast } = useToast();
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { id, value } = e.target;
@@ -116,10 +110,19 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
         setFormData(prev => ({ ...prev, content: draft }));
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        onSave({ ...formData, date: new Date().toISOString() });
-        closeDialog();
+        setIsSaving(true);
+        try {
+            await onSave({ ...formData, date: new Date().toISOString() });
+            toast({ title: 'Success', description: `Post ${post ? 'updated' : 'created'} successfully.` });
+            closeDialog();
+        } catch (error) {
+            console.error(error);
+            toast({ title: 'Error', description: 'Failed to save post.', variant: 'destructive' });
+        } finally {
+            setIsSaving(false);
+        }
     };
     
     return (
@@ -138,7 +141,10 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
                     <Textarea id="content" value={formData.content} onChange={handleChange} rows={10} />
                 </div>
                 <DialogFooter>
-                    <Button type="submit">Save Post</Button>
+                    <Button type="submit" disabled={isSaving}>
+                        {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save Post
+                    </Button>
                 </DialogFooter>
             </form>
             <div className="md:col-span-1">
@@ -149,9 +155,22 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
 }
 
 export default function BlogDashboardPage() {
-    const [posts, setPosts] = useState<Post[]>(initialPosts);
+    const [posts, setPosts] = useState<Post[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     const [isDialogOpen, setDialogOpen] = useState(false);
     const [editingPost, setEditingPost] = useState<Post | null>(null);
+    const { toast } = useToast();
+    
+    const fetchPosts = async () => {
+        setIsLoading(true);
+        const fetchedPosts = await getBlogPosts();
+        setPosts(fetchedPosts);
+        setIsLoading(false);
+    };
+
+    useEffect(() => {
+        fetchPosts();
+    }, []);
 
     const handleOpenDialog = (post: Post | null = null) => {
         setEditingPost(post);
@@ -160,23 +179,24 @@ export default function BlogDashboardPage() {
     
     const closeDialog = () => setDialogOpen(false);
 
-    const handleSave = (postData: any) => {
+    const handleSave = async (postData: any) => {
         if(editingPost) {
-            setPosts(prev => prev.map(p => p.id === editingPost.id ? { ...editingPost, ...postData } : p));
+            await editPost({ ...editingPost, ...postData });
         } else {
-            const newPost: Post = {
-                ...postData,
-                id: (posts.length + 1).toString(),
-                slug: postData.title.toLowerCase().replace(/\s+/g, '-'),
-                imageUrl: 'https://picsum.photos/seed/newpost/1200/800',
-                imageHint: 'new post',
-            };
-            setPosts(prev => [newPost, ...prev]);
+            await addPost(postData);
         }
+        fetchPosts();
     };
 
-    const deletePost = (id: string) => {
-        setPosts(prev => prev.filter(p => p.id !== id));
+    const handleDelete = async (id: string) => {
+        try {
+            await deletePost(id);
+            fetchPosts();
+            toast({ title: 'Success', description: 'Post deleted successfully.' });
+        } catch (error) {
+            console.error(error);
+            toast({ title: 'Error', description: 'Failed to delete post.', variant: 'destructive' });
+        }
     };
 
 
@@ -199,48 +219,54 @@ export default function BlogDashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Author</TableHead>
-                <TableHead className="hidden md:table-cell">Date</TableHead>
-                <TableHead>
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {posts.map((post) => (
-                <TableRow key={post.id}>
-                  <TableCell className="font-medium">{post.title}</TableCell>
-                  <TableCell>{post.author}</TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {format(new Date(post.date), 'MMMM d, yyyy')}
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-haspopup="true"
-                          size="icon"
-                          variant="ghost"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => handleOpenDialog(post)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => deletePost(post.id)} className="text-destructive">Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+          {isLoading ? (
+            <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Title</TableHead>
+                    <TableHead>Author</TableHead>
+                    <TableHead className="hidden md:table-cell">Date</TableHead>
+                    <TableHead>
+                    <span className="sr-only">Actions</span>
+                    </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                </TableHeader>
+                <TableBody>
+                {posts.map((post) => (
+                    <TableRow key={post.id}>
+                    <TableCell className="font-medium">{post.title}</TableCell>
+                    <TableCell>{post.author}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                        {format(new Date(post.date), 'MMMM d, yyyy')}
+                    </TableCell>
+                    <TableCell>
+                        <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                            aria-haspopup="true"
+                            size="icon"
+                            variant="ghost"
+                            >
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem onClick={() => handleOpenDialog(post)}>Edit</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleDelete(post.id)} className="text-destructive">Delete</DropdownMenuItem>
+                        </DropdownMenuContent>
+                        </DropdownMenu>
+                    </TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen} >

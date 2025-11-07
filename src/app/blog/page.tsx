@@ -7,8 +7,8 @@ export const metadata: Metadata = {
     description: 'Explore articles on French literature, culture, and language learning.',
 };
 
-export default function BlogPage() {
-    const posts = getBlogPosts();
+export default async function BlogPage() {
+    const posts = await getBlogPosts();
 
     return (
         <div className="container mx-auto px-4 py-16">

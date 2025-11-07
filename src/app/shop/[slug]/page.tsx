@@ -11,7 +11,7 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const book = getBookBySlug(params.slug);
+  const book = await getBookBySlug(params.slug);
 
   if (!book) {
     return {
@@ -26,21 +26,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export async function generateStaticParams() {
-    const books = getBooks();
+    const books = await getBooks();
     return books.map((book) => ({
       slug: book.slug,
     }));
 }
 
 
-export default function BookPage({ params }: Props) {
-  const book = getBookBySlug(params.slug);
+export default async function BookPage({ params }: Props) {
+  const book = await getBookBySlug(params.slug);
 
   if (!book) {
     notFound();
   }
-
-  const relatedBooks = getBooks()
+  
+  const allBooks = await getBooks();
+  const relatedBooks = allBooks
     .filter(b => b.category === book.category && b.id !== book.id)
     .slice(0, 4);
 
