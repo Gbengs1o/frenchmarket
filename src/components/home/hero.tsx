@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowDown, Search, Circle } from 'lucide-react';
+import { FrenchMarketLogo } from '@/components/icons/french-market-logo';
 
 const slidesData = [
   {
@@ -145,7 +146,7 @@ export function Hero() {
   return (
     <div 
       ref={containerRef}
-      className="relative h-[calc(100vh-4rem)] w-full overflow-hidden bg-background top-16"
+      className="relative h-[calc(100vh-4rem)] w-full overflow-hidden bg-background"
       style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
     >
       {/* Background gradient animation */}
@@ -338,3 +339,5 @@ export function Hero() {
     </div>
   );
 }
+
+    
