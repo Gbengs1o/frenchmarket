@@ -56,7 +56,7 @@ const slidesData = [
 ];
 
 
-export default function Hero() {
+export function Hero() {
   const [index, setIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [direction, setDirection] = useState(1);
