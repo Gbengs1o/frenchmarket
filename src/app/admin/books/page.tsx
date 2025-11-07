@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
@@ -266,7 +267,7 @@ export default function BooksDashboardPage() {
             <DialogDescription>
               {editingBook ? 'Make changes to this book.' : 'Add a new book to your catalog.'}
             </DialogDescription>
-          </Header>
+          </DialogHeader>
           <BookForm book={editingBook} onSave={handleSave} closeDialog={closeDialog} />
         </DialogContent>
       </Dialog>
