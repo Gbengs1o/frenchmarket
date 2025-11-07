@@ -85,7 +85,7 @@ export async function editBook(bookData: Book): Promise<void> {
   const { id, ...dataToSave } = bookData;
   const slug = createSlug(dataToSave.title);
   const finalData = { ...dataToSave, slug };
-  setDoc(bookRef, finalData, { merge: true }).catch(e => {
+  return setDoc(bookRef, finalData, { merge: true }).catch(e => {
      if (e.code === 'permission-denied') {
       const permissionError = new FirestorePermissionError({
         path: bookRef.path,
@@ -101,7 +101,7 @@ export async function editBook(bookData: Book): Promise<void> {
 export async function deleteBook(id: string): Promise<void> {
   const { firestore } = initializeFirebase();
   const bookRef = doc(firestore, 'books', id);
-  deleteDoc(bookRef).catch(e => {
+  return deleteDoc(bookRef).catch(e => {
     if (e.code === 'permission-denied') {
       const permissionError = new FirestorePermissionError({
         path: bookRef.path,
@@ -191,7 +191,7 @@ export async function editPost(postData: Post): Promise<void> {
   const { id, ...dataToSave } = postData;
   const slug = createSlug(dataToSave.title);
   const finalData = { ...dataToSave, slug };
-  setDoc(postRef, finalData, { merge: true }).catch(e => {
+  return setDoc(postRef, finalData, { merge: true }).catch(e => {
     if (e.code === 'permission-denied') {
       const permissionError = new FirestorePermissionError({
         path: postRef.path,
@@ -207,7 +207,7 @@ export async function editPost(postData: Post): Promise<void> {
 export async function deletePost(id: string): Promise<void> {
   const { firestore } = initializeFirebase();
   const postRef = doc(firestore, 'posts', id);
-  deleteDoc(postRef).catch(e => {
+  return deleteDoc(postRef).catch(e => {
     if (e.code === 'permission-denied') {
       const permissionError = new FirestorePermissionError({
         path: postRef.path,
