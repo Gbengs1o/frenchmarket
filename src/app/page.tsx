@@ -11,10 +11,12 @@ export default async function Home() {
   const latestPosts = allPosts.slice(0, 2);
 
   return (
-    <div className="flex flex-col gap-16 md:gap-24">
+    <>
       <Hero />
-      <FeaturedBooks books={featuredBooks} />
-      <LatestPosts posts={latestPosts} />
-    </div>
+      <div className="flex flex-col gap-16 md:gap-24">
+        <FeaturedBooks books={featuredBooks} />
+        <LatestPosts posts={latestPosts} />
+      </div>
+    </>
   );
 }
