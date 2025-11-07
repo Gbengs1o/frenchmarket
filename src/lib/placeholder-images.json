@@ -1,3 +1,82 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "book-1",
+      "description": "A classic leather-bound book with gold lettering.",
+      "imageUrl": "https://images.unsplash.com/photo-1512331455279-c8ae8178f586?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxvbGQlMjBib29rfGVufDB8fHx8MTc2MjQ0MDYwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "old book"
+    },
+    {
+      "id": "book-2",
+      "description": "A modern paperback book with a colorful abstract cover.",
+      "imageUrl": "https://images.unsplash.com/photo-1547399722-b35c73ecfbbc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtb2Rlcm4lMjBib29rfGVufDB8fHx8MTc2MjQ4ODkxNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern book"
+    },
+    {
+      "id": "book-3",
+      "description": "An open book with illustrations on a wooden table.",
+      "imageUrl": "https://images.unsplash.com/photo-1534289907116-888fe70c4806?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8b3BlbiUyMGJvb2t8ZW58MHx8fHwxNzYyNDU0MDc2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "open book"
+    },
+    {
+      "id": "book-4",
+      "description": "A stack of well-loved pocket books.",
+      "imageUrl": "https://images.unsplash.com/photo-1630715216350-1a8f46f021bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzdGFja2VkJTIwYm9va3N8ZW58MHx8fHwxNzYyNDMwMDYyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "stacked books"
+    },
+    {
+      "id": "book-5",
+      "description": "A children's story book with a whimsical cover.",
+      "imageUrl": "https://images.unsplash.com/photo-1608120663473-a4aa3472786b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjaGlsZHJlbnMlMjBib29rfGVufDB8fHx8MTc2MjQ5OTYwMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "childrens book"
+    },
+    {
+      "id": "book-6",
+      "description": "A sleek non-fiction book with a minimalist design.",
+      "imageUrl": "https://images.unsplash.com/photo-1622997151872-6efdfe3dee24?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtaW5pbWFsaXN0JTIwYm9va3xlbnwwfHx8fDE3NjI1MzM4MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "minimalist book"
+    },
+    {
+      "id": "book-7",
+      "description": "A historical novel with an aged paper cover.",
+      "imageUrl": "https://images.unsplash.com/photo-1567988122319-039d80fafc34?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxoaXN0b3JpY2FsJTIwbm92ZWx8ZW58MHx8fHwxNzYyNTMzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "historical novel"
+    },
+    {
+      "id": "book-8",
+      "description": "A poetry collection with a soft, pastel-colored cover.",
+      "imageUrl": "https://images.unsplash.com/photo-1651157078535-131ed67fcc57?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwb2V0cnklMjBib29rfGVufDB8fHx8MTc2MjQ3MDE4M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "poetry book"
+    },
+    {
+      "id": "blog-1",
+      "description": "A person writing in a journal at a cafe.",
+      "imageUrl": "https://images.unsplash.com/photo-1509827908497-9d239de281bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3cml0aW5nJTIwam91cm5hbHxlbnwwfHx8fDE3NjI0ODkwNjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "writing journal"
+    },
+    {
+      "id": "blog-2",
+      "description": "A cozy reading nook with a cup of tea and a book.",
+      "imageUrl": "https://images.unsplash.com/photo-1559235239-1090187395b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxyZWFkaW5nJTIwbm9va3xlbnwwfHx8fDE3NjI0MzU1NzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "reading nook"
+    },
+    {
+      "id": "blog-3",
+      "description": "A view of Paris with the Eiffel Tower.",
+      "imageUrl": "https://images.unsplash.com/photo-1516437097933-e351e288df02?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwYXJpcyUyMGNpdHl8ZW58MHx8fHwxNzYyNTMzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "paris city"
+    },
+    {
+      "id": "about-us",
+      "description": "A diverse group of people reading and discussing books together.",
+      "imageUrl": "https://images.unsplash.com/photo-1522008342704-6b265b543c37?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZW9wbGUlMjByZWFkaW5nfGVufDB8fHx8MTc2MjUzMzgxOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "people reading"
+    },
+    {
+      "id": "hero-1",
+      "description": "A beautiful, well-lit library with floor-to-ceiling bookshelves.",
+      "imageUrl": "https://images.unsplash.com/photo-1709385283507-0dca42afa409?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxsaWJyYXJ5JTIwYm9va3NoZWx2ZXN8ZW58MHx8fHwxNzYyNTMzODE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "library bookshelves"
+    }
+  ]
 }
