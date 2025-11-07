@@ -1,48 +1,49 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Search, Circle } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { Search, Circle } from 'lucide-react';
 
 const slidesData = [
   {
     id: 1,
     number: '01',
-    year: '2025',
-    title: 'RENAISSANCE',
-    subtitle: 'The Art of Modern Living',
+    year: '2024',
+    title: 'VOYAGE',
+    subtitle: 'A Literary Journey',
     theme: 'CULTURE',
-    color: '#FF6B35',
-    accentColor: '#FFA400',
+    color: 'hsl(var(--primary))',
+    accentColor: 'hsl(var(--accent))',
     image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=2400&auto=format&fit=crop',
-    quote: 'Where creativity meets consciousness, beauty is born.',
-    details: 'Exploring the intersection of contemporary art, sustainable fashion, and digital expression.',
+    quote: 'A book is a dream that you hold in your hands.',
+    details: 'Discover the rich tapestry of Francophone literature and its vibrant connection to Nigerian culture.',
   },
   {
     id: 2,
     number: '02',
-    year: '2025',
-    title: 'KINETIC',
-    subtitle: 'Motion in Stillness',
-    theme: 'DESIGN',
-    color: '#4ECDC4',
-    accentColor: '#556270',
+    year: '2024',
+    title: 'ÉCRITURE',
+    subtitle: 'The Art of Words',
+    theme: 'LITERATURE',
+    color: 'hsl(var(--secondary))',
+    accentColor: 'hsl(var(--accent))',
     image: 'https://images.unsplash.com/photo-1581338834612-2413644452a3?q=80&w=2400&auto=format&fit=crop',
-    quote: 'Every moment captured is a universe frozen in time.',
-    details: 'A journey through minimalist architecture, kinetic sculpture, and the poetry of space.',
+    quote: 'Words build bridges into unexplored worlds.',
+    details: 'From classic novels to contemporary poetry, explore the power of storytelling that transcends borders.',
   },
   {
     id: 3,
     number: '03',
-    year: '2025',
-    title: 'ETHEREAL',
-    subtitle: 'Beyond the Surface',
-    theme: 'FASHION',
-    color: '#95E1D3',
-    accentColor: '#F38181',
+    year: '2024',
+    title: 'CULTURE',
+    subtitle: 'Beyond the Pages',
+    theme: 'INSIGHTS',
+    color: 'hsl(var(--muted))',
+    accentColor: 'hsl(var(--primary))',
     image: 'https://images.unsplash.com/photo-1619551131932-d59580459325?q=80&w=2400&auto=format&fit=crop',
-    quote: 'Fashion is the armor to survive everyday reality.',
-    details: 'Deconstructing haute couture, streetwear evolution, and the future of textile innovation.',
+    quote: 'Reading gives us someplace to go when we have to stay where we are.',
+    details: 'Immerse yourself in the art, history, and ideas that shape the Francophone world.',
   },
 ];
 
@@ -142,14 +143,14 @@ export function Hero() {
   return (
     <div 
       ref={containerRef}
-      className="relative h-screen w-full overflow-hidden bg-black"
+      className="relative h-screen w-full overflow-hidden bg-background"
       style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
     >
       {/* Background gradient animation */}
       <div 
         className="absolute inset-0 opacity-30 transition-all duration-1000"
         style={{
-          background: `radial-gradient(circle at ${50 + mousePosition.x}% ${50 + mousePosition.y}%, ${currentSlide.color}, ${currentSlide.accentColor}, #000000)`,
+          background: `radial-gradient(circle at ${50 + mousePosition.x}% ${50 + mousePosition.y}%, ${currentSlide.color}, ${currentSlide.accentColor}, hsl(var(--background)))`,
         }}
       />
 
@@ -164,20 +165,21 @@ export function Hero() {
       {/* Header */}
       <header className="absolute top-0 left-0 right-0 z-50 p-6 md:p-10">
         <div className="flex items-center justify-between">
-          <div 
-            className="text-3xl md:text-4xl font-bold tracking-tighter text-white"
+          <Link 
+            href="/"
+            className="text-3xl md:text-4xl font-bold tracking-tighter text-foreground"
             style={{ 
               fontWeight: 900,
               letterSpacing: '-0.05em',
             }}
           >
-            BERUIT
-          </div>
+            FrenchMarket
+          </Link>
           
           <div className="flex items-center gap-8">
-            <button className="text-white/60 hover:text-white transition-colors duration-300">
-              <Search size={24} strokeWidth={1.5} />
-            </button>
+             <Link href="/shop" className="text-foreground/80 hover:text-foreground transition-colors duration-300">
+                <Search size={24} strokeWidth={1.5} />
+            </Link>
           </div>
         </div>
       </header>
@@ -190,7 +192,7 @@ export function Hero() {
           
           {/* Number indicator */}
           <div 
-            className="absolute -top-20 left-0 text-white/20 font-bold tracking-tighter leading-none transition-all duration-700"
+            className="absolute -top-20 left-0 text-foreground/20 font-bold tracking-tighter leading-none transition-all duration-700"
             style={{
               fontSize: 'clamp(120px, 20vw, 280px)',
               fontWeight: 900,
@@ -204,7 +206,7 @@ export function Hero() {
           {/* Main title */}
           <div className="mb-8 md:mb-12 overflow-hidden">
             <h1 
-              className="text-white font-black tracking-tighter leading-[0.85] transition-all duration-700"
+              className="text-foreground font-black tracking-tighter leading-[0.85] transition-all duration-700"
               style={{
                 fontSize: 'clamp(60px, 12vw, 180px)',
                 fontWeight: 900,
@@ -225,7 +227,7 @@ export function Hero() {
                 opacity: isTransitioning ? 0 : 1,
               }}
             >
-              <p className="text-2xl md:text-4xl text-white/90 font-light tracking-tight">
+              <p className="text-2xl md:text-4xl text-foreground/90 font-light tracking-tight">
                 {currentSlide.subtitle}
               </p>
             </div>
@@ -237,11 +239,7 @@ export function Hero() {
               }}
             >
               <span 
-                className="inline-block px-6 py-2 text-sm font-bold tracking-widest"
-                style={{
-                  backgroundColor: currentSlide.color,
-                  color: '#000',
-                }}
+                className="inline-block px-6 py-2 text-sm font-bold tracking-widest bg-primary text-primary-foreground"
               >
                 {currentSlide.theme}
               </span>
@@ -251,7 +249,7 @@ export function Hero() {
           {/* Quote */}
           <div className="max-w-3xl mb-16 overflow-hidden">
             <p 
-              className="text-xl md:text-2xl text-white/70 font-light leading-relaxed italic transition-all duration-700 delay-200"
+              className="text-xl md:text-2xl text-foreground/70 font-light leading-relaxed italic transition-all duration-700 delay-200"
               style={{
                 transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
                 opacity: isTransitioning ? 0 : 1,
@@ -264,7 +262,7 @@ export function Hero() {
           {/* Details */}
           <div className="max-w-2xl overflow-hidden">
             <p 
-              className="text-sm md:text-base text-white/50 leading-relaxed transition-all duration-700 delay-300"
+              className="text-sm md:text-base text-foreground/50 leading-relaxed transition-all duration-700 delay-300"
               style={{
                 transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
                 opacity: isTransitioning ? 0 : 1,
@@ -296,14 +294,14 @@ export function Hero() {
               width={2400}
               height={2400}
               className="w-full h-full object-cover"
+              priority
               style={{
                 filter: 'grayscale(0.3) contrast(1.1)',
               }}
             />
             <div 
-              className="absolute inset-0 mix-blend-multiply transition-opacity duration-1000"
+              className="absolute inset-0 mix-blend-multiply transition-opacity duration-1000 bg-primary"
               style={{ 
-                backgroundColor: currentSlide.color,
                 opacity: 0.4,
               }}
             />
@@ -319,7 +317,6 @@ export function Hero() {
             key={slide.id}
             onClick={() => {
               if (i !== index) {
-                setDirection(i > index ? 1 : -1);
                 navigate(i > index ? 1 : -1);
               }
             }}
@@ -327,9 +324,9 @@ export function Hero() {
           >
             <Circle
               size={12}
-              className="transition-all duration-300"
-              fill={i === index ? currentSlide.color : 'transparent'}
-              stroke={i === index ? currentSlide.color : 'rgba(255,255,255,0.3)'}
+              className="transition-all duration-300 text-foreground"
+              fill={i === index ? 'hsl(var(--primary))' : 'transparent'}
+              stroke={i === index ? 'hsl(var(--primary))' : 'hsl(var(--foreground) / 0.3)'}
               strokeWidth={2}
             />
           </button>
@@ -339,7 +336,7 @@ export function Hero() {
       {/* Year and scroll indicator */}
       <div className="absolute bottom-10 right-10 z-50 text-right">
         <div 
-          className="text-6xl md:text-8xl font-black text-white/10 leading-none mb-2 transition-all duration-700"
+          className="text-6xl md:text-8xl font-black text-foreground/10 leading-none mb-2 transition-all duration-700"
           style={{
             transform: isTransitioning ? `translateY(${direction * 20}px)` : 'translateY(0)',
             opacity: isTransitioning ? 0 : 1,
@@ -347,14 +344,13 @@ export function Hero() {
         >
           {currentSlide.year}
         </div>
-        <div className="text-xs text-white/40 tracking-widest">SCROLL TO EXPLORE</div>
+        <div className="text-xs text-foreground/40 tracking-widest">SCROLL TO EXPLORE</div>
       </div>
 
       {/* Animated color accent */}
       <div 
-        className="absolute top-1/2 left-0 w-2 h-32 -translate-y-1/2 transition-all duration-700"
+        className="absolute top-1/2 left-0 w-2 h-32 -translate-y-1/2 transition-all duration-700 bg-accent"
         style={{
-          backgroundColor: currentSlide.accentColor,
           transform: `translateY(-50%) scaleY(${isTransitioning ? 0 : 1})`,
         }}
       />
