@@ -78,7 +78,7 @@ const Header = () => (
   </header>
 );
 
-export function BeruitHero() {
+export function Hero() {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
