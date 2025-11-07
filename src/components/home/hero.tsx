@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
 import { Search, Circle } from 'lucide-react';
+import Image from 'next/image';
 
 const slidesData = [
   {
@@ -103,7 +103,7 @@ export function Hero() {
 
     window.addEventListener('wheel', handleWheel, { passive: true });
     return () => window.removeEventListener('wheel', handleWheel);
-  }, []);
+  }, [navigate]);
 
   // Touch navigation
   useEffect(() => {
@@ -126,7 +126,7 @@ export function Hero() {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, []);
+  }, [navigate]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -137,7 +137,7 @@ export function Hero() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [navigate]);
 
   return (
     <div 
@@ -293,12 +293,12 @@ export function Hero() {
             <Image
               src={currentSlide.image}
               alt={currentSlide.title}
-              fill
+              width={2400}
+              height={2400}
               className="w-full h-full object-cover"
               style={{
                 filter: 'grayscale(0.3) contrast(1.1)',
               }}
-              priority
             />
             <div 
               className="absolute inset-0 mix-blend-multiply transition-opacity duration-1000"
@@ -319,6 +319,7 @@ export function Hero() {
             key={slide.id}
             onClick={() => {
               if (i !== index) {
+                setDirection(i > index ? 1 : -1);
                 navigate(i > index ? 1 : -1);
               }
             }}
