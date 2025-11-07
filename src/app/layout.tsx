@@ -7,7 +7,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { CartProvider } from '@/contexts/cart-context';
 
 export const metadata: Metadata = {
-  title: 'Marché Nigérian-Français',
+  title: 'FrenchMarket',
   description: 'Your one-stop shop for French books and services in Nigeria.',
 };
 

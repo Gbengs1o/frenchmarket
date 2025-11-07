@@ -10,7 +10,7 @@ export function SiteFooter() {
               Built by your friendly neighborhood AI.
             </p>
              <p className="text-center text-xs text-muted-foreground/50">
-              © {new Date().getFullYear()} Marché Nigérian-Français. All Rights Reserved.
+              © {new Date().getFullYear()} FrenchMarket. All Rights Reserved.
             </p>
         </div>
       </div>

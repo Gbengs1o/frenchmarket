@@ -3,7 +3,7 @@ import { BlogPostCard } from '@/components/blog-post-card';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Blog | Marché Nigérian-Français',
+    title: 'Blog | FrenchMarket',
     description: 'Explore articles on French literature, culture, and language learning.',
 };
 

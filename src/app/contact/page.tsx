@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Contact Us | Marché Nigérian-Français',
+    title: 'Contact Us | FrenchMarket',
     description: 'Get in touch with us for any inquiries or support.',
 };
 

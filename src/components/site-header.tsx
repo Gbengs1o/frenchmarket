@@ -53,7 +53,7 @@ export function SiteHeader() {
           <Link href="/" className="flex items-center space-x-2">
             <FrenchMarketLogo className="h-8 md:h-10" />
             <span className="hidden font-headline text-xl font-bold sm:inline-block">
-              Marché Nigérian-Français
+              FrenchMarket
             </span>
           </Link>
           <nav className="hidden gap-6 md:flex">

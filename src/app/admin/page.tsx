@@ -7,7 +7,7 @@ export default function AdminDashboard() {
   return (
     <div>
         <h1 className="text-3xl font-bold tracking-tight font-headline">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Welcome to the Marché Nigérian-Français admin panel.</p>
+        <p className="text-muted-foreground">Welcome to the FrenchMarket admin panel.</p>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-8">
             <Card>

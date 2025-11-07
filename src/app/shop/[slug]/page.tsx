@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${book.title} | Marché Nigérian-Français`,
+    title: `${book.title} | FrenchMarket`,
     description: book.description,
   };
 }

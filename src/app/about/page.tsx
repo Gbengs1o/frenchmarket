@@ -3,7 +3,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'About Us | Marché Nigérian-Français',
+    title: 'About Us | FrenchMarket',
     description: 'Learn about our mission to bridge cultures through literature.',
 };
 
@@ -35,7 +35,7 @@ export default function AboutPage() {
 
                 <div className="prose prose-lg max-w-none mx-auto mt-8 text-foreground">
                     <p>
-                        Welcome to Marché Nigérian-Français, a unique cultural crossroads born from a passion for literature and a vision for a more connected world. Our journey began with a simple idea: to make the rich, diverse world of French literature and culture accessible to everyone in Nigeria.
+                        Welcome to FrenchMarket, a unique cultural crossroads born from a passion for literature and a vision for a more connected world. Our journey began with a simple idea: to make the rich, diverse world of French literature and culture accessible to everyone in Nigeria.
                     </p>
                     <p>
                         In a nation positioned at the heart of West Africa, surrounded by Francophone countries, we saw an opportunity to build bridges. We believe that stories are the most powerful way to foster understanding, empathy, and connection. By bringing French books to Nigerian readers, we aim to open new windows to different perspectives, histories, and ways of life.
