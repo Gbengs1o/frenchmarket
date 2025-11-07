@@ -96,7 +96,8 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
         title: post?.title || '',
         author: post?.author || 'Admin',
         excerpt: post?.excerpt || '',
-        content: post?.content || ''
+        content: post?.content || '',
+        imageUrl: post?.imageUrl || '',
     });
     const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();
@@ -135,6 +136,10 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
                  <div className="space-y-2">
                     <Label htmlFor="excerpt">Excerpt</Label>
                     <Textarea id="excerpt" value={formData.excerpt} onChange={handleChange} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="imageUrl">Image URL</Label>
+                    <Input id="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/image.jpg" />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="content">Content</Label>

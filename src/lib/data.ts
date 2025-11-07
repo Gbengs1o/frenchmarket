@@ -1,4 +1,3 @@
-
 import type { Book, Post } from './types';
 import { initializeFirebase } from '@/firebase';
 import { collection, getDocs, getDoc, doc, addDoc, setDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
@@ -55,13 +54,13 @@ export async function getBookBySlug(slug: string): Promise<Book | undefined> {
     });
 }
 
-export function addBook(bookData: Omit<Book, 'id' | 'slug' | 'imageUrl' | 'imageHint'>) {
+export function addBook(bookData: Omit<Book, 'id' | 'slug' | 'imageHint'>) {
   const { firestore } = initializeFirebase();
   const slug = createSlug(bookData.title);
   const newBook: Omit<Book, 'id'> = {
     ...bookData,
     slug,
-    imageUrl: `https://picsum.photos/seed/${slug}/600/800`,
+    imageUrl: bookData.imageUrl || `https://picsum.photos/seed/${slug}/600/800`,
     imageHint: 'book cover',
   }
   const booksCollection = collection(firestore, 'books');
@@ -164,13 +163,13 @@ export async function getPostBySlug(slug: string): Promise<Post | undefined> {
 }
 
 
-export function addPost(postData: Omit<Post, 'id' | 'slug' | 'imageUrl' | 'imageHint'>) {
+export function addPost(postData: Omit<Post, 'id' | 'slug' | 'imageHint' | 'date'>) {
   const { firestore } = initializeFirebase();
   const slug = createSlug(postData.title);
   const newPost: Omit<Post, 'id'> = {
     ...postData,
     slug,
-    imageUrl: `https://picsum.photos/seed/${slug}/1200/800`,
+    imageUrl: postData.imageUrl || `https://picsum.photos/seed/${slug}/1200/800`,
     imageHint: 'blog post',
     date: new Date().toISOString(),
   }

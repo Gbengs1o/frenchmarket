@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
@@ -53,7 +52,8 @@ function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (
         author: book?.author || '',
         category: book?.category || '',
         price: book?.price || 0,
-        description: book?.description || ''
+        description: book?.description || '',
+        imageUrl: book?.imageUrl || '',
     });
     const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();
@@ -95,6 +95,10 @@ function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="price" className="text-right">Price</Label>
                 <Input id="price" type="number" value={formData.price} onChange={handleChange} className="col-span-3" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="imageUrl" className="text-right">Image URL</Label>
+                <Input id="imageUrl" value={formData.imageUrl} onChange={handleChange} className="col-span-3" placeholder="https://example.com/image.jpg"/>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="description" className="text-right">Description</Label>
