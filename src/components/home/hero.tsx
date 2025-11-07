@@ -9,6 +9,7 @@ import { FrenchMarketLogo } from '@/components/icons/french-market-logo';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
+
 const slidesData = [
   {
     id: 1,
@@ -55,7 +56,7 @@ const slidesData = [
 ];
 
 
-export function Hero() {
+export default function Hero() {
   const [index, setIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [direction, setDirection] = useState(1);
@@ -325,33 +326,35 @@ export function Hero() {
         ))}
       </div>
 
-       {/* Arrow Navigation */}
-       <div 
-          className="absolute bottom-24 right-10 z-50 flex items-center gap-1 rounded-full p-1 transition-colors duration-500"
-          style={{ backgroundColor: currentSlide.buttonColor }}
-        >
-            <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
-                <ArrowLeft className="h-5 w-5"/>
-                <span className="sr-only">Previous Slide</span>
-            </Button>
-            <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
-                <ArrowRight className="h-5 w-5" />
-                <span className="sr-only">Next Slide</span>
-            </Button>
-       </div>
-
-      {/* Year and scroll indicator */}
-      <div className="absolute bottom-10 right-10 z-50 text-right">
+       {/* Bottom Right Controls */}
+      <div className="absolute bottom-10 right-10 z-20 flex items-end gap-4">
+        {/* Arrow Navigation */}
         <div 
-          className="text-6xl md:text-8xl font-black text-foreground/10 leading-none mb-2 transition-all duration-700"
-          style={{
-            transform: isTransitioning ? `translateY(${direction * 20}px)` : 'translateY(0)',
-            opacity: isTransitioning ? 0 : 1,
-          }}
-        >
-          {currentSlide.year}
+            className="z-30 flex items-center gap-1 rounded-full p-1 transition-colors duration-500"
+            style={{ backgroundColor: currentSlide.buttonColor }}
+          >
+              <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
+                  <ArrowLeft className="h-5 w-5"/>
+                  <span className="sr-only">Previous Slide</span>
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
+                  <ArrowRight className="h-5 w-5" />
+                  <span className="sr-only">Next Slide</span>
+              </Button>
         </div>
-        <div className="text-xs text-foreground/40 tracking-widest">SCROLL TO EXPLORE</div>
+        {/* Year and scroll indicator */}
+        <div className="text-right">
+          <div 
+            className="text-6xl md:text-8xl font-black text-foreground/10 leading-none mb-2 transition-all duration-700"
+            style={{
+              transform: isTransitioning ? `translateY(${direction * 20}px)` : 'translateY(0)',
+              opacity: isTransitioning ? 0 : 1,
+            }}
+          >
+            {currentSlide.year}
+          </div>
+          <div className="text-xs text-foreground/40 tracking-widest">SCROLL TO EXPLORE</div>
+        </div>
       </div>
 
       {/* Animated color accent */}
