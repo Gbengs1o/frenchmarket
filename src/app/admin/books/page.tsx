@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { addBook, deleteBook, editBook, getBooks, uploadFile } from '@/lib/data';
+import { addBook, deleteBook, editBook, getBooks } from '@/lib/data';
 import type { Book } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -44,8 +44,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, MoreHorizontal, Loader2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { FileUploader } from '@/components/file-uploader';
-
 
 function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (book: any) => Promise<void>, closeDialog: () => void }) {
     const [formData, setFormData] = useState({
@@ -63,10 +61,6 @@ function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (
         const { id, value } = e.target;
         setFormData(prev => ({ ...prev, [id]: id === 'price' ? parseFloat(value) : value }));
     };
-
-    const handleUrlChange = (url: string) => {
-        setFormData(prev => ({...prev, imageUrl: url}));
-    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -102,13 +96,8 @@ function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (
                 <Input id="price" type="number" value={formData.price} onChange={handleChange} />
             </div>
             <div className="space-y-2">
-                <Label>Cover Image</Label>
-                 <FileUploader 
-                    onUrlChange={handleUrlChange} 
-                    initialUrl={formData.imageUrl} 
-                    uploadFileAction={uploadFile}
-                    uploadPath="book-covers"
-                />
+                <Label htmlFor="imageUrl">Cover Image URL</Label>
+                <Input id="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/image.jpg"/>
             </div>
             <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
