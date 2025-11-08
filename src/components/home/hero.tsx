@@ -1,12 +1,13 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import Link from 'next/link'; // Import the Link component
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Circle } from 'lucide-react';
-import { cn } from '@/lib/utils'; // Assuming you have this utility function
-import { Button } from '@/components/ui/button'; // Assuming you have this component
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { ArrowRight, Circle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 const slidesData = [
   {
@@ -19,7 +20,7 @@ const slidesData = [
     color: 'hsl(var(--primary))',
     buttonColor: 'hsl(var(--primary))',
     accentColor: 'hsl(var(--accent))',
-    image: '/images/1.png',
+    image: '/images/hero-1.jpg',
     quote: 'A book is a dream that you hold in your hands.',
     details: 'Discover the rich tapestry of Francophone literature and its vibrant connection to Nigerian culture.',
   },
@@ -33,7 +34,7 @@ const slidesData = [
     color: 'hsl(var(--secondary))',
     buttonColor: 'hsl(var(--destructive))',
     accentColor: 'hsl(var(--accent))',
-    image: '/images/2.jpg',
+    image: '/images/hero-2.jpg',
     quote: 'Words build bridges into unexplored worlds.',
     details: 'From classic novels to contemporary poetry, explore the power of storytelling that transcends borders.',
   },
@@ -43,11 +44,11 @@ const slidesData = [
     year: '2025',
     title: 'CULTURE',
     subtitle: 'Beyond the Pages',
-    theme: 'ABOUT US', // Changed from 'INSIGHTS' to 'ABOUT US'
+    theme: 'ABOUT US',
     color: 'hsl(var(--muted))',
     buttonColor: 'hsl(var(--accent))',
     accentColor: 'hsl(var(--primary))',
-    image: '/images/3.png',
+    image: '/images/hero-3.jpg',
     quote: 'Reading gives us someplace to go when we have to stay where we are.',
     details: 'Immerse yourself in the art, history, and ideas that shape the Francophone world.',
   },
@@ -153,18 +154,23 @@ export function Hero() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+  
+  const textContainerStyles = "relative font-black tracking-tighter leading-[0.85] transition-all duration-700";
+  const textBaseStyles = "transition-all duration-700";
+  const textClippedStyles = "absolute top-0 left-0 text-primary-foreground w-full h-full";
+
 
   return (
     <div 
       ref={containerRef}
-      className="relative h-[calc(100vh-4rem)] w-full overflow-hidden bg-background"
+      className="relative h-[calc(100vh-4rem)] w-full overflow-hidden bg-white"
       style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
     >
       {/* Background gradient animation */}
       <div 
         className="absolute inset-0 opacity-30 transition-all duration-1000"
         style={{
-          background: `radial-gradient(circle at ${50 + mousePosition.x}% ${50 + mousePosition.y}%, ${currentSlide.color}, ${currentSlide.accentColor}, hsl(var(--background)))`,
+          background: `radial-gradient(circle at ${50 + mousePosition.x}% ${50 + mousePosition.y}%, ${currentSlide.color}, ${currentSlide.accentColor}, #ffffff)`,
         }}
       />
 
@@ -196,32 +202,48 @@ export function Hero() {
           </div>
 
           {/* Main title */}
-          <div className="mb-8 md:mb-12 overflow-hidden">
-            <h1 
-              className="text-foreground font-black tracking-tighter leading-[0.85] transition-all duration-700"
-              style={{
-                fontSize: 'clamp(60px, 12vw, 180px)',
-                fontWeight: 900,
-                transform: isTransitioning ? `translateY(${direction * 100}%)` : 'translateY(0)',
-                opacity: isTransitioning ? 0 : 1,
-              }}
-            >
-              {currentSlide.title}
-            </h1>
-          </div>
+            <div className={cn(textContainerStyles, "mb-8 md:mb-12 overflow-hidden")}
+                 style={{ fontSize: 'clamp(60px, 12vw, 180px)' }}>
+                <h1 className={textBaseStyles}
+                    style={{
+                      transform: isTransitioning ? `translateY(${direction * 100}%)` : 'translateY(0)',
+                      opacity: isTransitioning ? 0 : 1,
+                    }}>
+                    {currentSlide.title}
+                </h1>
+                <h1 className={textClippedStyles}
+                     style={{
+                      transform: isTransitioning ? `translateY(${direction * 100}%)` : 'translateY(0)',
+                      opacity: isTransitioning ? 0 : 1,
+                      clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
+                     }}>
+                    {currentSlide.title}
+                </h1>
+            </div>
+
 
           {/* Subtitle and theme */}
           <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 mb-12 overflow-hidden">
-            <div
-              className="transition-all duration-700 delay-100"
-              style={{
-                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
-                opacity: isTransitioning ? 0 : 1,
-              }}
-            >
-              <p className="text-2xl md:text-4xl text-foreground/90 font-light tracking-tight">
-                {currentSlide.subtitle}
-              </p>
+             <div className={cn(textContainerStyles, "text-2xl md:text-4xl text-foreground/90 font-light tracking-tight")}
+                 style={{
+                   transitionDelay: '100ms',
+                   fontSize: '', 
+                 }}>
+                <p className={textBaseStyles}
+                    style={{
+                      transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                      opacity: isTransitioning ? 0 : 1,
+                    }}>
+                    {currentSlide.subtitle}
+                </p>
+                <p className={textClippedStyles}
+                     style={{
+                      transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                      opacity: isTransitioning ? 0 : 1,
+                      clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
+                     }}>
+                    {currentSlide.subtitle}
+                </p>
             </div>
             <div
               className="transition-all duration-700 delay-150"
@@ -230,7 +252,6 @@ export function Hero() {
                 opacity: isTransitioning ? 0 : 1,
               }}
             >
-              {/* === MODIFICATION START === */}
               {currentSlide.id === 3 ? (
                 <Link href="/about">
                   <span 
@@ -246,34 +267,50 @@ export function Hero() {
                   {currentSlide.theme}
                 </span>
               )}
-              {/* === MODIFICATION END === */}
             </div>
           </div>
 
           {/* Quote */}
-          <div className="max-w-3xl mb-16 overflow-hidden">
-            <p 
-              className="text-xl md:text-2xl text-foreground/70 font-light leading-relaxed italic transition-all duration-700 delay-200"
-              style={{
-                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
-                opacity: isTransitioning ? 0 : 1,
-              }}
-            >
-              "{currentSlide.quote}"
-            </p>
+          <div className={cn(textContainerStyles, "max-w-3xl mb-16 text-xl md:text-2xl text-foreground/70 font-light leading-relaxed italic")}
+               style={{
+                  transitionDelay: '200ms',
+                  fontSize: '',
+                }}>
+              <p className={textBaseStyles} style={{
+                  transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                  opacity: isTransitioning ? 0 : 1,
+              }}>
+                  "{currentSlide.quote}"
+              </p>
+              <p className={textClippedStyles} style={{
+                  transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                  opacity: isTransitioning ? 0 : 1,
+                  clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
+              }}>
+                  "{currentSlide.quote}"
+              </p>
           </div>
 
+
           {/* Details */}
-          <div className="max-w-2xl overflow-hidden">
-            <p 
-              className="text-sm md:text-base text-foreground/50 leading-relaxed transition-all duration-700 delay-300"
-              style={{
-                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
-                opacity: isTransitioning ? 0 : 1,
-              }}
-            >
-              {currentSlide.details}
-            </p>
+          <div className={cn(textContainerStyles, "max-w-2xl text-sm md:text-base text-foreground/50 leading-relaxed")}
+               style={{
+                  transitionDelay: '300ms',
+                  fontSize: '',
+                }}>
+              <p className={textBaseStyles} style={{
+                  transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                  opacity: isTransitioning ? 0 : 1,
+              }}>
+                  {currentSlide.details}
+              </p>
+               <p className={textClippedStyles} style={{
+                  transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                  opacity: isTransitioning ? 0 : 1,
+                  clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
+              }}>
+                  {currentSlide.details}
+              </p>
           </div>
         </div>
 
@@ -309,6 +346,7 @@ export function Hero() {
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-white/70 from-20% to-transparent" />
           </div>
         </div>
 
@@ -337,37 +375,33 @@ export function Hero() {
         ))}
       </div>
 
-       {/* Bottom Right Controls */}
-      <div className="absolute bottom-10 right-10 flex items-end gap-4 z-20">
-        {/* Arrow Navigation (Hidden on mobile) */}
-        <div 
-            className="hidden md:flex z-30 items-center gap-1 rounded-full p-1 transition-colors duration-500"
-            style={{ backgroundColor: currentSlide.buttonColor }}
-          >
-              <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
-                  <ArrowLeft className="h-5 w-5"/>
-                  <span className="sr-only">Previous Slide</span>
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
-                  <ArrowRight className="h-5 w-5" />
-                  <span className="sr-only">Next Slide</span>
-              </Button>
-        </div>
-        {/* Year and scroll indicator */}
-        <div className="text-right">
-          <div 
-            className="text-6xl md:text-8xl font-black text-foreground/10 leading-none mb-2 transition-all duration-700"
-            style={{
-              transform: isTransitioning ? `translateY(${direction * 20}px)` : 'translateY(0)',
-              opacity: isTransitioning ? 0 : 1,
-            }}
-          >
-            {currentSlide.year}
+       {/* Next button */}
+        <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={() => navigate(1)} 
+            className="absolute z-20 right-4 top-1/2 -translate-y-1/2 rounded-full text-foreground bg-background/50 hover:bg-background/80 backdrop-blur-sm h-10 w-10">
+            <ArrowRight className="h-5 w-5"/>
+            <span className="sr-only">Next Slide</span>
+        </Button>
+        
+        {/* Bottom Right Year */}
+        <div className="absolute bottom-10 right-10 z-20">
+          <div className="text-right">
+            <div 
+              className="text-6xl md:text-8xl font-black text-foreground/10 leading-none mb-2 transition-all duration-700"
+              style={{
+                transform: isTransitioning ? `translateY(${direction * 20}px)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+            >
+              {currentSlide.year}
+            </div>
+            {/* Scroll text (Hidden on mobile) */}
+            <div className="hidden md:block text-xs text-foreground/40 tracking-widest">SCROLL TO EXPLORE</div>
           </div>
-          {/* Scroll text (Hidden on mobile) */}
-          <div className="hidden md:block text-xs text-foreground/40 tracking-widest">SCROLL TO EXPLORE</div>
         </div>
-      </div>
+
 
       {/* Animated color accent */}
       <div 
@@ -380,3 +414,4 @@ export function Hero() {
     </div>
   );
 }
+
