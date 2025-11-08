@@ -157,6 +157,23 @@ export function Hero() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const imageClipPath = 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)';
+
+  const ClippedText = ({ children, className }: { children: React.ReactNode, className: string }) => (
+    <div className={cn("relative", className)}>
+      {/* Base layer (default color) */}
+      <div className="text-foreground">{children}</div>
+      {/* Top layer (clipped, white color) */}
+      <div 
+        className="absolute top-0 left-0 text-primary-foreground"
+        style={{ clipPath: imageClipPath }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+
+
   return (
     <div 
       ref={containerRef}
@@ -200,17 +217,19 @@ export function Hero() {
 
           {/* Main title */}
           <div className="mb-8 md:mb-12 overflow-hidden">
-            <h1 
-              className="text-foreground font-black tracking-tighter leading-[0.85] transition-all duration-700"
-              style={{
-                fontSize: 'clamp(60px, 12vw, 180px)',
-                fontWeight: 900,
-                transform: isTransitioning ? `translateY(${direction * 100}%)` : 'translateY(0)',
-                opacity: isTransitioning ? 0 : 1,
-              }}
-            >
-              {currentSlide.title}
-            </h1>
+             <ClippedText className="transition-all duration-700">
+                <h1 
+                className="text-transparent bg-clip-text font-black tracking-tighter leading-[0.85]"
+                style={{
+                    fontSize: 'clamp(60px, 12vw, 180px)',
+                    fontWeight: 900,
+                    transform: isTransitioning ? `translateY(${direction * 100}%)` : 'translateY(0)',
+                    opacity: isTransitioning ? 0 : 1,
+                }}
+                >
+                {currentSlide.title}
+                </h1>
+            </ClippedText>
           </div>
 
           {/* Subtitle and theme */}
@@ -222,9 +241,9 @@ export function Hero() {
                 opacity: isTransitioning ? 0 : 1,
               }}
             >
-              <p className="text-2xl md:text-4xl text-foreground/90 font-light tracking-tight">
-                {currentSlide.subtitle}
-              </p>
+              <ClippedText className="text-2xl md:text-4xl text-foreground/90 font-light tracking-tight">
+                <p>{currentSlide.subtitle}</p>
+              </ClippedText>
             </div>
             <div
               className="transition-all duration-700 delay-150"
@@ -243,37 +262,39 @@ export function Hero() {
 
           {/* Quote */}
           <div className="max-w-3xl mb-16 overflow-hidden">
-            <p 
-              className="text-xl md:text-2xl text-foreground/70 font-light leading-relaxed italic transition-all duration-700 delay-200"
+            <div
+              className="transition-all duration-700 delay-200"
               style={{
                 transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
                 opacity: isTransitioning ? 0 : 1,
               }}
             >
-              "{currentSlide.quote}"
-            </p>
+                <ClippedText className="text-xl md:text-2xl text-foreground/70 font-light leading-relaxed italic">
+                    <p>"{currentSlide.quote}"</p>
+                </ClippedText>
+            </div>
           </div>
 
           {/* Details */}
           <div className="max-w-2xl overflow-hidden">
-            <p 
-              className="text-sm md:text-base text-foreground/50 leading-relaxed transition-all duration-700 delay-300"
+            <div
+              className="transition-all duration-700 delay-300"
               style={{
                 transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
                 opacity: isTransitioning ? 0 : 1,
               }}
             >
-              {currentSlide.details}
-            </p>
+                 <ClippedText className="text-sm md:text-base text-foreground/50 leading-relaxed">
+                    <p>{currentSlide.details}</p>
+                </ClippedText>
+            </div>
           </div>
         </div>
 
         {/* Hero image with parallax */}
         <div 
           className="absolute right-0 top-0 w-full md:w-1/2 h-full overflow-hidden z-0"
-          style={{
-            clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
-          }}
+          style={{ clipPath: imageClipPath }}
         >
           <div
             className="absolute inset-0 transition-all duration-1000"
