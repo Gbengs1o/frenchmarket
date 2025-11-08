@@ -8,6 +8,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
 import { CartProvider } from '@/contexts/cart-context';
 import { FirebaseClientProvider } from '@/firebase';
+import { CustomSpotlight } from '@/components/ui/custom-spotlight';
 
 export default function RootLayout({
   children,
@@ -30,6 +31,7 @@ export default function RootLayout({
       >
         <FirebaseClientProvider>
           <CartProvider>
+            <CustomSpotlight />
             <div className="relative flex min-h-screen flex-col">
               <SiteHeader />
               <main className="flex-1">{children}</main>
