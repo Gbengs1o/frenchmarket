@@ -108,16 +108,19 @@ export async function verifyCodeAndCreateSession(prevState: VerifyCodeState, for
 
     const { code: storedCode, expiresAt } = sessionDoc.data();
 
-    // Clean up the used session doc immediately
-    await deleteDoc(sessionRef);
-
     if (isAfter(new Date(), new Date(expiresAt))) {
+      // Code is expired, delete the session doc and inform the user.
+      await deleteDoc(sessionRef);
       return { status: 'error', message: 'Verification code has expired. Please request a new one.' };
     }
 
     if (storedCode !== code) {
       return { status: 'error', message: 'Invalid verification code.' };
     }
+    
+    // All checks passed. The code is valid.
+    // Now we can safely delete the session document.
+    await deleteDoc(sessionRef);
 
     // Code is valid, create a session JWT
     const expirationTime = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
