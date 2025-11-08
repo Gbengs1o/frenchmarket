@@ -284,8 +284,8 @@ export function Hero() {
             <Image
               src={currentSlide.image}
               alt={currentSlide.title}
-              width={2400}
-              height={2400}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
               className="w-full h-full object-cover"
               priority
               style={{
