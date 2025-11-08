@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -21,7 +22,7 @@ const slidesData = [
     color: 'hsl(var(--primary))',
     buttonColor: 'hsl(var(--primary))',
     accentColor: 'hsl(var(--accent))',
-    image: 'https://picsum.photos/seed/voyage/1200/1800',
+    image: '/images/hero-1.jpg',
     quote: 'A book is a dream that you hold in your hands.',
     details: 'Discover the rich tapestry of Francophone literature and its vibrant connection to Nigerian culture.',
   },
@@ -35,7 +36,7 @@ const slidesData = [
     color: 'hsl(var(--secondary))',
     buttonColor: 'hsl(var(--destructive))',
     accentColor: 'hsl(var(--accent))',
-    image: 'https://picsum.photos/seed/ecriture/1200/1800',
+    image: '/images/hero-2.jpg',
     quote: 'Words build bridges into unexplored worlds.',
     details: 'From classic novels to contemporary poetry, explore the power of storytelling that transcends borders.',
   },
@@ -49,7 +50,7 @@ const slidesData = [
     color: 'hsl(var(--muted))',
     buttonColor: 'hsl(var(--accent))',
     accentColor: 'hsl(var(--primary))',
-    image: 'https://picsum.photos/seed/culture/1200/1800',
+    image: '/images/hero-3.jpg',
     quote: 'Reading gives us someplace to go when we have to stay where we are.',
     details: 'Immerse yourself in the art, history, and ideas that shape the Francophone world.',
   },
