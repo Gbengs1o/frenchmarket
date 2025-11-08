@@ -98,14 +98,11 @@ export function SiteHeader() {
   
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
-  const handleHeaderClick = (e: React.MouseEvent<HTMLElement>) => {
-    // Only count clicks on the header container itself, not on links/buttons inside it
-    if (e.target === e.currentTarget) {
-        const newCount = adminClickCount + 1;
-        setAdminClickCount(newCount);
-        if (newCount >= 5) {
-            setIsAdminButtonVisible(true);
-        }
+  const handleLogoClick = () => {
+    const newCount = adminClickCount + 1;
+    setAdminClickCount(newCount);
+    if (newCount >= 5) {
+        setIsAdminButtonVisible(true);
     }
   };
   
@@ -131,7 +128,6 @@ export function SiteHeader() {
   return (
     <>
       <header 
-        onClick={handleHeaderClick}
         className={cn(
           "sticky top-0 z-40 w-full transition-all duration-300",
           isScrolled 
@@ -141,12 +137,12 @@ export function SiteHeader() {
       >
         <div className="container flex h-16 items-center">
           {/* Left Aligned: Logo */}
-          <Link href="/" className="flex items-center space-x-2 mr-6">
+          <div onClick={handleLogoClick} className="flex items-center space-x-2 mr-6 cursor-pointer">
             <FrenchMarketLogo className="h-8 w-auto" />
             <span className="hidden sm:inline-block font-headline text-xl font-bold text-gray-900">
-              FrenchMarket
+              <Link href="/">FrenchMarket</Link>
             </span>
-          </Link>
+          </div>
 
           {/* Center Aligned: Main Navigation (Desktop) */}
           <nav className="hidden md:flex flex-1 justify-center items-center gap-2">
