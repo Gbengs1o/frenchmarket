@@ -21,7 +21,7 @@ const slidesData = [
     color: 'hsl(var(--primary))',
     buttonColor: 'hsl(var(--primary))',
     accentColor: 'hsl(var(--accent))',
-    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=2400&auto=format&fit=crop',
+    image: 'https://seagreen-cobra-133672.hostingersite.com/wp-content/uploads/2025/11/frenchkid.png',
     quote: 'A book is a dream that you hold in your hands.',
     details: 'Discover the rich tapestry of Francophone literature and its vibrant connection to Nigerian culture.',
   },
