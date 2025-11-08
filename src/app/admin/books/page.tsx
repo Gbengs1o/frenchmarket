@@ -49,7 +49,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 function BookForm({ book, formId, onSubmit }: { book?: Book | null, formId: string, onSubmit: (e: React.FormEvent<HTMLFormElement>) => void }) {
     
     return (
-        <form id={formId} onSubmit={onSubmit} className="space-y-4">
+        <form id={formId} onSubmit={onSubmit} className="grid gap-4 py-4">
             <div className="space-y-2">
                 <Label htmlFor="title">Title</Label>
                 <Input id="title" name="title" defaultValue={book?.title || ''} />
@@ -253,16 +253,14 @@ export default function BooksDashboardPage() {
         </CardContent>
       </Card>
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg max-h-[90svh] flex flex-col">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{editingBook ? 'Edit Book' : 'Add Book'}</DialogTitle>
             <DialogDescription>
               {editingBook ? 'Make changes to this book.' : 'Add a new book to your catalog.'}
             </DialogDescription>
           </DialogHeader>
-          <ScrollArea className="pr-4 -mr-4 flex-grow">
-              <BookForm book={editingBook} onSubmit={handleSubmit} formId={formId} />
-          </ScrollArea>
+          <BookForm book={editingBook} onSubmit={handleSubmit} formId={formId} />
           <DialogFooter>
               <Button variant="outline" onClick={closeDialog}>Cancel</Button>
               <Button type="submit" form={formId} disabled={isSaving}>
