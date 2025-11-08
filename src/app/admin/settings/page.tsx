@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { getRecipientEmails, addRecipientEmail } from '@/lib/data';
+import { getRecipientEmails, addRecipientEmail, removeRecipientEmail } from '@/lib/data';
 import { Loader2, Trash2 } from 'lucide-react';
 import { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +19,7 @@ type FormState = {
   error: string | null;
   isSuccess: boolean;
   newEmail?: string;
+  deletedEmail?: string;
 };
 
 const initialState: FormState = {
@@ -35,6 +36,7 @@ async function addEmailAction(prevState: FormState, formData: FormData): Promise
         return {
             ...initialState,
             error: validation.error.flatten().fieldErrors.email?.[0] || 'Invalid email format.',
+            isSuccess: false,
         }
     }
 
@@ -51,7 +53,36 @@ async function addEmailAction(prevState: FormState, formData: FormData): Promise
         return {
             ...initialState,
             error: error.message || 'An unknown error occurred.',
+            isSuccess: false,
         }
+    }
+}
+
+async function removeEmailAction(prevState: FormState, formData: FormData): Promise<FormState> {
+    const email = formData.get('email') as string;
+     if (!email) {
+        return {
+            ...initialState,
+            error: 'Email to delete not provided.',
+            isSuccess: false,
+        };
+    }
+
+    try {
+        await removeRecipientEmail(email);
+        return {
+            error: null,
+            isSuccess: true,
+            message: 'Recipient email removed successfully!',
+            deletedEmail: email,
+        };
+    } catch (error: any) {
+        console.error('Failed to remove email:', error);
+        return {
+            ...initialState,
+            error: error.message || 'An unknown error occurred.',
+            isSuccess: false,
+        };
     }
 }
 
@@ -60,7 +91,8 @@ export default function SettingsPage() {
     const [emails, setEmails] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const { toast } = useToast();
-    const [state, formAction, isPending] = useActionState(addEmailAction, initialState);
+    const [addState, addFormAction, isAddPending] = useActionState(addEmailAction, initialState);
+    const [removeState, removeFormAction, isRemovePending] = useActionState(removeEmailAction, initialState);
     const [newEmail, setNewEmail] = useState('');
 
     useEffect(() => {
@@ -85,18 +117,31 @@ export default function SettingsPage() {
     }, [toast]);
     
     useEffect(() => {
-        if (state.message) {
+        if (addState.message) {
             toast({
-                title: state.isSuccess ? 'Success' : 'Error',
-                description: state.message,
-                variant: state.isSuccess ? 'default' : 'destructive',
+                title: addState.isSuccess ? 'Success' : 'Error',
+                description: addState.error || addState.message,
+                variant: addState.isSuccess ? 'default' : 'destructive',
             });
-            if (state.isSuccess && state.newEmail) {
-                 setEmails(prev => [...prev, state.newEmail!]);
+            if (addState.isSuccess && addState.newEmail) {
+                 setEmails(prev => [...prev, addState.newEmail!]);
                  setNewEmail(''); // Clear input field on success
             }
         }
-    }, [state, toast]);
+    }, [addState, toast]);
+
+     useEffect(() => {
+        if (removeState.message) {
+            toast({
+                title: removeState.isSuccess ? 'Success' : 'Error',
+                description: removeState.error || removeState.message,
+                variant: removeState.isSuccess ? 'default' : 'destructive',
+            });
+            if (removeState.isSuccess && removeState.deletedEmail) {
+                 setEmails(prev => prev.filter(e => e !== removeState.deletedEmail));
+            }
+        }
+    }, [removeState, toast]);
 
 
     return (
@@ -124,30 +169,47 @@ export default function SettingsPage() {
                                 {emails.length > 0 ? (
                                     <div className="flex flex-wrap gap-2">
                                         {emails.map((email, index) => (
-                                            <Badge key={index} variant="secondary">{email}</Badge>
+                                            <Badge key={index} variant="secondary" className="pl-3 pr-1 py-1 text-sm flex items-center gap-2">
+                                                <span>{email}</span>
+                                                <form action={removeFormAction}>
+                                                    <input type="hidden" name="email" value={email} />
+                                                    <Button 
+                                                        type="submit" 
+                                                        variant="ghost" 
+                                                        size="icon" 
+                                                        className="h-6 w-6 rounded-full hover:bg-destructive/20"
+                                                        disabled={isRemovePending}
+                                                    >
+                                                        <Trash2 className="h-4 w-4 text-destructive/80" />
+                                                    </Button>
+                                                </form>
+                                            </Badge>
                                         ))}
                                     </div>
                                 ) : (
                                     <p className="text-sm text-muted-foreground">No recipient emails configured. Using default.</p>
                                 )}
                             </div>
-                            <form action={formAction} className="space-y-4">
+                             <form action={addFormAction} className="space-y-4 pt-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="email">Add New Recipient</Label>
-                                    <Input 
-                                        id="email" 
-                                        name="email" 
-                                        type="email" 
-                                        value={newEmail}
-                                        onChange={(e) => setNewEmail(e.target.value)}
-                                        placeholder="new-recipient@example.com" 
-                                    />
-                                    {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
+                                    <div className="flex gap-2">
+                                        <Input 
+                                            id="email" 
+                                            name="email" 
+                                            type="email" 
+                                            value={newEmail}
+                                            onChange={(e) => setNewEmail(e.target.value)}
+                                            placeholder="new-recipient@example.com"
+                                            className="flex-grow"
+                                        />
+                                        <Button type="submit" disabled={isAddPending || isLoading}>
+                                            {isAddPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                            Add
+                                        </Button>
+                                    </div>
+                                    {addState?.error && <p className="text-sm text-destructive">{addState.error}</p>}
                                 </div>
-                                <Button type="submit" disabled={isPending || isLoading}>
-                                    {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                    Add Email
-                                </Button>
                             </form>
                         </div>
                     )}
