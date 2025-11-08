@@ -282,7 +282,7 @@ export default function BlogDashboardPage() {
         </CardContent>
       </Card>
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen} >
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
+        <DialogContent className="max-w-4xl max-h-[90svh] flex flex-col">
           <DialogHeader>
             <DialogTitle>{editingPost ? 'Edit Post' : 'Create New Post'}</DialogTitle>
           </DialogHeader>

@@ -44,6 +44,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, MoreHorizontal, Loader2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (book: any) => Promise<void>, closeDialog: () => void }) {
     const [formData, setFormData] = useState({
@@ -265,14 +266,16 @@ export default function BooksDashboardPage() {
         </CardContent>
       </Card>
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg max-h-[90svh] flex flex-col">
           <DialogHeader>
             <DialogTitle>{editingBook ? 'Edit Book' : 'Add Book'}</DialogTitle>
             <DialogDescription>
               {editingBook ? 'Make changes to this book.' : 'Add a new book to your catalog.'}
             </DialogDescription>
           </DialogHeader>
-          <BookForm book={editingBook} onSave={handleSave} closeDialog={closeDialog} />
+            <ScrollArea className="pr-4">
+                <BookForm book={editingBook} onSave={handleSave} closeDialog={closeDialog} />
+            </ScrollArea>
         </DialogContent>
       </Dialog>
     </>
