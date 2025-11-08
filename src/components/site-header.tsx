@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -13,7 +12,7 @@ import { motion } from 'framer-motion';
 
 const mainNavLinks = [
   { href: '/shop', label: 'Shop' },
-  { href: '/about', label: 'About' },
+  { href: '/about',label: 'About' },
   { href: '/contact', label: 'Contact' },
   { href: '/blog', label: 'Blog' },
 ];
@@ -29,7 +28,7 @@ export function SiteHeader() {
         <Link
         href={href}
         className={cn(
-            "relative text-sm font-medium text-foreground transition-colors hover:text-primary"
+            "relative text-sm font-medium text-gray-800 transition-colors hover:text-primary"
         )}
         >
         {children}
@@ -51,7 +50,7 @@ export function SiteHeader() {
       href={href}
       className={cn(
         "block py-2 text-lg font-medium transition-colors hover:text-primary",
-        pathname === href ? "text-primary" : "text-foreground"
+        pathname === href ? "text-primary" : "text-gray-800"
       )}
     >
       {children}
@@ -59,13 +58,13 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background">
+    <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white">
       <div className="container flex h-16 items-center">
         {/* Left Aligned: Logo */}
         <div className="flex items-center">
           <Link href="/" className="flex items-center space-x-2">
             <FrenchMarketLogo className="h-8 md:h-10" />
-            <span className="font-headline text-xl font-bold">
+            <span className="font-headline text-xl font-bold text-gray-900">
               FrenchMarket
             </span>
           </Link>
@@ -86,7 +85,7 @@ export function SiteHeader() {
             <Link href="/cart">
               <Button variant="ghost" size="icon">
                 <div className="relative">
-                  <ShoppingCart className="h-5 w-5 text-foreground" />
+                  <ShoppingCart className="h-5 w-5 text-gray-800" />
                   {cartItemCount > 0 && (
                     <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                       {cartItemCount}
@@ -98,7 +97,7 @@ export function SiteHeader() {
             </Link>
             <Link href="/admin">
               <Button variant="ghost" size="icon">
-                  <UserCircle className="h-5 w-5 text-foreground" />
+                  <UserCircle className="h-5 w-5 text-gray-800" />
                 <span className="sr-only">Admin Dashboard</span>
               </Button>
             </Link>
@@ -106,11 +105,11 @@ export function SiteHeader() {
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
-                  <Menu className="h-5 w-5 text-foreground" />
+                  <Menu className="h-5 w-5 text-gray-800" />
                   <span className="sr-only">Toggle Menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left">
+              <SheetContent side="left" className="bg-white">
                 <nav className="grid gap-6 text-lg font-medium mt-8">
                   <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
                     <FrenchMarketLogo className="h-8" />
