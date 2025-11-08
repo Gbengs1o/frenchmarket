@@ -21,7 +21,7 @@ const slidesData = [
     color: 'hsl(var(--primary))',
     buttonColor: 'hsl(var(--primary))',
     accentColor: 'hsl(var(--accent))',
-    image: 'https://seagreen-cobra-133672.hostingersite.com/wp-content/uploads/2025/11/frenchkid.png',
+    image: 'https://picsum.photos/seed/voyage/1200/1800',
     quote: 'A book is a dream that you hold in your hands.',
     details: 'Discover the rich tapestry of Francophone literature and its vibrant connection to Nigerian culture.',
   },
@@ -281,7 +281,7 @@ export function Hero() {
               opacity: isTransitioning ? 0.3 : 1,
             }}
           >
-            <Image
+              <Image
                 src={currentSlide.image}
                 alt={currentSlide.title}
                 fill
