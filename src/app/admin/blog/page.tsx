@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useActionState } from 'react';
+import { useState, useEffect } from 'react';
 import { useFormState } from 'react-dom';
 import { addPost, deletePost, editPost, getBlogPosts } from '@/lib/data';
 import type { Post } from '@/lib/types';
@@ -37,59 +37,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { PlusCircle, MoreHorizontal, Loader2, Wand2 } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Loader2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { generateDraftAction } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
-function AiDraftGenerator({ onDraftGenerated }: { onDraftGenerated: (draft: string) => void }) {
-    const initialState = { message: null, draft: '', errors: null };
-    const [state, dispatch, isSubmitting] = useActionState(generateDraftAction, initialState);
-    const { toast } = useToast();
-
-    useEffect(() => {
-        if (state.draft) {
-            onDraftGenerated(state.draft);
-            toast({ title: "Success", description: "AI draft has been generated and added to the content." });
-        } else if (state.message && !state.draft) {
-             toast({ title: "Error", description: state.message, variant: 'destructive' });
-        }
-    }, [state, onDraftGenerated, toast]);
-    
-    return (
-        <Card className="bg-muted/50">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg"><Wand2 className="h-5 w-5 text-primary" /> AI Draft Generator</CardTitle>
-                <CardDescription>Generate a starting point for your blog post.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <form action={dispatch} className="space-y-4">
-                    <div>
-                        <Label htmlFor="topic">Topic or Keywords</Label>
-                        <Input id="topic" name="topic" placeholder="e.g., 'The influence of Victor Hugo'" />
-                    </div>
-                    <div>
-                        <Label htmlFor="language">Language</Label>
-                        <Select name="language" defaultValue="English">
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select language" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="English">English</SelectItem>
-                                <SelectItem value="French">French</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Generate Draft
-                    </Button>
-                </form>
-            </CardContent>
-        </Card>
-    );
-}
 
 function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (post: any) => Promise<void>, closeDialog: () => void }) {
     const [formData, setFormData] = useState({
@@ -107,10 +59,6 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
         setFormData(prev => ({ ...prev, [id]: value }));
     };
     
-    const handleDraftGenerated = (draft: string) => {
-        setFormData(prev => ({ ...prev, content: draft }));
-    }
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSaving(true);
@@ -127,36 +75,31 @@ function PostForm({ post, onSave, closeDialog }: { post?: Post | null, onSave: (
     };
     
     return (
-        <div className="grid md:grid-cols-3 gap-8">
-            <form onSubmit={handleSubmit} className="md:col-span-2 space-y-4">
-                <div className="space-y-2">
-                    <Label htmlFor="title">Title</Label>
-                    <Input id="title" value={formData.title} onChange={handleChange} />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="excerpt">Excerpt</Label>
-                    <Textarea id="excerpt" value={formData.excerpt} onChange={handleChange} />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="imageUrl">Feature Image URL</Label>
-                    <Input id="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/image.jpg"/>
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="content">Content</Label>
-                    <Textarea id="content" value={formData.content} onChange={handleChange} rows={10} />
-                </div>
-                <DialogFooter>
-                    <Button variant="outline" onClick={closeDialog}>Cancel</Button>
-                    <Button type="submit" disabled={isSaving}>
-                        {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Post
-                    </Button>
-                </DialogFooter>
-            </form>
-            <div className="md:col-span-1">
-                <AiDraftGenerator onDraftGenerated={handleDraftGenerated} />
+        <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="title">Title</Label>
+                <Input id="title" value={formData.title} onChange={handleChange} />
             </div>
-        </div>
+             <div className="space-y-2">
+                <Label htmlFor="excerpt">Excerpt</Label>
+                <Textarea id="excerpt" value={formData.excerpt} onChange={handleChange} />
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="imageUrl">Feature Image URL</Label>
+                <Input id="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/image.jpg"/>
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="content">Content</Label>
+                <Textarea id="content" value={formData.content} onChange={handleChange} rows={10} />
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={closeDialog}>Cancel</Button>
+                <Button type="submit" disabled={isSaving}>
+                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save Post
+                </Button>
+            </DialogFooter>
+        </form>
     )
 }
 
