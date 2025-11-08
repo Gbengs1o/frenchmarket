@@ -9,7 +9,7 @@ export function BuyNowButton({ book }: { book: Book }) {
   const { toast } = useToast();
 
   const handleBuyNow = () => {
-    const phoneNumber = '2347012835789';
+    const phoneNumber = '2347032776441';
     const message = `Hello! I'd like to buy the book "${book.title}" for ₦${book.price.toFixed(2)}.`;
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     

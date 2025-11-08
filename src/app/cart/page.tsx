@@ -14,7 +14,7 @@ export default function CartPage() {
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   const handleProceedToCheckout = () => {
-    const phoneNumber = '2347012835789';
+    const phoneNumber = '2347032776441';
     let message = "Hello! I'd like to place an order for the following books:\n\n";
 
     cart.forEach(item => {
