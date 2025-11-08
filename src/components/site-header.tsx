@@ -131,6 +131,7 @@ export function SiteHeader() {
   return (
     <>
       <header 
+        onClick={handleHeaderClick}
         className={cn(
           "sticky top-0 z-40 w-full transition-all duration-300",
           isScrolled 
@@ -138,7 +139,7 @@ export function SiteHeader() {
             : "bg-transparent"
         )}
       >
-        <div className="container flex h-16 items-center" onClick={handleHeaderClick}>
+        <div className="container flex h-16 items-center">
           {/* Left Aligned: Logo */}
           <Link href="/" className="flex items-center space-x-2 mr-6">
             <FrenchMarketLogo className="h-8 w-auto" />
@@ -171,7 +172,7 @@ export function SiteHeader() {
               </Button>
             </Link>
             {isAdminButtonVisible && (
-                <Link href="/admin">
+                <Link href="/admin/login">
                 <Button variant="ghost" size="icon" aria-label="Admin Dashboard">
                     <UserCircle className="h-5 w-5 text-gray-800" />
                 </Button>
