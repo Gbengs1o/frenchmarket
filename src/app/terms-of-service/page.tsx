@@ -39,7 +39,7 @@ export default function TermsOfServicePage() {
                 <h2>Contact Us</h2>
                 <p>If you have any questions about these Terms, please contact us:</p>
                 <ul>
-                    <li>By email: support@marche-fr.com</li>
+                    <li>By email: paulakpasi@gmail.com</li>
                     <li>By visiting our contact page: <a href="/contact">Contact Us</a></li>
                 </ul>
             </div>

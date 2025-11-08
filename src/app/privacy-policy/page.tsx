@@ -65,7 +65,7 @@ export default function PrivacyPolicyPage() {
                 <h2>Contact Us</h2>
                 <p>If you have any questions about this Privacy Policy, please contact us:</p>
                 <ul>
-                    <li>By email: support@marche-fr.com</li>
+                    <li>By email: paulakpasi@gmail.com</li>
                     <li>By visiting our contact page: <a href="/contact">Contact Us</a></li>
                 </ul>
             </div>
