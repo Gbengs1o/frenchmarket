@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
 import { addBook, deleteBook, editBook, getBooks } from '@/lib/data';
 import type { Book } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -41,41 +42,126 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle, MoreHorizontal, Loader2 } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Loader2, ArrowLeft, ArrowRight } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Progress } from '@/components/ui/progress';
 
-function BookForm({ book, formId, onSubmit }: { book?: Book | null, formId: string, onSubmit: (e: React.FormEvent<HTMLFormElement>) => void }) {
+const formSteps = [
+    { id: 'title', label: 'Title', component: Input, props: { placeholder: "e.g., L'Étranger" } },
+    { id: 'author', label: 'Author', component: Input, props: { placeholder: "e.g., Albert Camus" } },
+    { id: 'category', label: 'Category', component: Input, props: { placeholder: "e.g., Fiction" } },
+    { id: 'price', label: 'Price', component: Input, props: { type: 'number', min: '0' } },
+    { id: 'imageUrl', label: 'Cover Image URL', component: Input, props: { placeholder: "https://example.com/image.jpg" } },
+    { id: 'description', label: 'Description', component: Textarea, props: { rows: 4, placeholder: "A short summary of the book..." } },
+];
+
+function BookForm({ book, onSubmit, onCancel, isSaving }: { book?: Book | null, onSubmit: (data: any) => void, onCancel: () => void, isSaving: boolean }) {
+    const [formData, setFormData] = useState<Partial<Book>>({});
+    const [currentStep, setCurrentStep] = useState(0);
+
+    useEffect(() => {
+        if (book) {
+            setFormData({
+                title: book.title || '',
+                author: book.author || '',
+                category: book.category || '',
+                price: book.price || 0,
+                imageUrl: book.imageUrl || '',
+                description: book.description || '',
+            });
+        } else {
+            setFormData({
+                title: '',
+                author: '',
+                category: '',
+                price: 0,
+                imageUrl: '',
+                description: '',
+            });
+        }
+    }, [book]);
+
+    const handleNext = () => {
+        if (currentStep < formSteps.length - 1) {
+            setCurrentStep(currentStep + 1);
+        }
+    };
+
+    const handlePrev = () => {
+        if (currentStep > 0) {
+            setCurrentStep(currentStep - 1);
+        }
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        onSubmit(formData);
+    }
+    
+    const isCurrentStepValid = () => {
+        const currentField = formSteps[currentStep].id as keyof Book;
+        const value = formData[currentField];
+        if (typeof value === 'string') return value.trim() !== '';
+        if (typeof value === 'number') return value > 0;
+        return value != null;
+    }
+
+    const progress = ((currentStep + 1) / formSteps.length) * 100;
     
     return (
-        <form id={formId} onSubmit={onSubmit} className="grid gap-4 py-4">
-            <div className="space-y-2">
-                <Label htmlFor="title">Title</Label>
-                <Input id="title" name="title" defaultValue={book?.title || ''} />
+        <form onSubmit={handleSubmit} className="flex flex-col h-full">
+             <div className="px-6 pt-2">
+                <Progress value={progress} className="w-full" />
+                <p className="text-sm text-muted-foreground mt-2 text-center">Step {currentStep + 1} of {formSteps.length}</p>
             </div>
-            <div className="space-y-2">
-                <Label htmlFor="author">Author</Label>
-                <Input id="author" name="author" defaultValue={book?.author || ''} />
+            <div className="flex-grow p-6 overflow-hidden relative">
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={currentStep}
+                        initial={{ opacity: 0, x: 50 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -50 }}
+                        transition={{ duration: 0.3 }}
+                        className="space-y-2"
+                    >
+                        <Label htmlFor={formSteps[currentStep].id} className="text-lg font-medium">{formSteps[currentStep].label}</Label>
+                        {React.createElement(formSteps[currentStep].component, {
+                            id: formSteps[currentStep].id,
+                            name: formSteps[currentStep].id,
+                            value: formData[formSteps[currentStep].id as keyof Book] || '',
+                            onChange: handleChange,
+                            autoFocus: true,
+                            ...formSteps[currentStep].props
+                        })}
+                    </motion.div>
+                </AnimatePresence>
             </div>
-            <div className="space-y-2">
-                <Label htmlFor="category">Category</Label>
-                <Input id="category" name="category" defaultValue={book?.category || ''} />
-            </div>
-            <div className="space-y-2">
-                <Label htmlFor="price">Price</Label>
-                <Input id="price" name="price" type="number" defaultValue={book?.price || 0} />
-            </div>
-            <div className="space-y-2">
-                <Label htmlFor="imageUrl">Cover Image URL</Label>
-                <Input id="imageUrl" name="imageUrl" defaultValue={book?.imageUrl || ''} placeholder="https://example.com/image.jpg"/>
-            </div>
-            <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea id="description" name="description" defaultValue={book?.description || ''} />
-            </div>
+            <DialogFooter className="px-6 pb-6 pt-0">
+                <div className="w-full flex justify-between items-center">
+                    <Button variant="ghost" onClick={handlePrev} disabled={currentStep === 0}>
+                        <ArrowLeft className="mr-2 h-4 w-4" /> Previous
+                    </Button>
+                    
+                    {currentStep < formSteps.length - 1 ? (
+                        <Button onClick={handleNext} disabled={!isCurrentStepValid()}>
+                            Next <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    ) : (
+                         <Button type="submit" disabled={isSaving || !isCurrentStepValid()}>
+                            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            {isSaving ? 'Saving...' : 'Save Book'}
+                        </Button>
+                    )}
+                </div>
+            </DialogFooter>
         </form>
-    )
+    );
 }
 
 export default function BooksDashboardPage() {
@@ -85,7 +171,6 @@ export default function BooksDashboardPage() {
     const [editingBook, setEditingBook] = useState<Book | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();
-    const formId = 'book-form';
 
     const fetchBooks = async () => {
         setIsLoading(true);
@@ -111,28 +196,21 @@ export default function BooksDashboardPage() {
     
     const closeDialog = () => setDialogOpen(false);
 
-    const handleSave = async (bookData: any) => {
-        if(editingBook) {
-            await editBook({ ...editingBook, ...bookData });
-        } else {
-            await addBook(bookData);
-        }
-        fetchBooks(); // Re-fetch books to update the list
-    };
-
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const handleSave = async (data: any) => {
         setIsSaving(true);
-        const formData = new FormData(e.currentTarget);
-        const data = Object.fromEntries(formData.entries());
         const bookData = {
             ...data,
             price: parseFloat(data.price as string),
         };
 
         try {
-            await handleSave(bookData);
-            toast({ title: 'Success', description: `Book ${editingBook ? 'updated' : 'added'} successfully.` });
+            if (editingBook) {
+                await editBook({ ...editingBook, ...bookData });
+            } else {
+                await addBook(bookData);
+            }
+            fetchBooks();
+            toast({ title: 'Success', description: `Book ${editingBook ? 'updated' : 'saved'} successfully.` });
             closeDialog();
         } catch (error: any) {
             console.error(error);
@@ -253,21 +331,19 @@ export default function BooksDashboardPage() {
         </CardContent>
       </Card>
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{editingBook ? 'Edit Book' : 'Add Book'}</DialogTitle>
+        <DialogContent className="sm:max-w-md h-[400px] p-0">
+          <DialogHeader className="p-6 pb-0">
+            <DialogTitle>{editingBook ? 'Edit Book' : 'Add New Book'}</DialogTitle>
             <DialogDescription>
-              {editingBook ? 'Make changes to this book.' : 'Add a new book to your catalog.'}
+              {editingBook ? 'Make changes to this book.' : 'Fill out the details for the new book.'}
             </DialogDescription>
           </DialogHeader>
-          <BookForm book={editingBook} onSubmit={handleSubmit} formId={formId} />
-          <DialogFooter>
-              <Button variant="outline" onClick={closeDialog}>Cancel</Button>
-              <Button type="submit" form={formId} disabled={isSaving}>
-                  {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save
-              </Button>
-          </DialogFooter>
+          <BookForm 
+            book={editingBook} 
+            onSubmit={handleSave} 
+            onCancel={closeDialog}
+            isSaving={isSaving}
+          />
         </DialogContent>
       </Dialog>
     </>
