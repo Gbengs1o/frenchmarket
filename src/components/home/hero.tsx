@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link'; // Import the Link component
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils'; // Assuming you have this utility function
@@ -42,11 +43,11 @@ const slidesData = [
     year: '2025',
     title: 'CULTURE',
     subtitle: 'Beyond the Pages',
-    theme: 'INSIGHTS',
+    theme: 'ABOUT US', // Changed from 'INSIGHTS' to 'ABOUT US'
     color: 'hsl(var(--muted))',
     buttonColor: 'hsl(var(--accent))',
     accentColor: 'hsl(var(--primary))',
-    image: '/images/3.png',
+    image: '/images/3.jpg',
     quote: 'Reading gives us someplace to go when we have to stay where we are.',
     details: 'Immerse yourself in the art, history, and ideas that shape the Francophone world.',
   },
@@ -229,11 +230,23 @@ export function Hero() {
                 opacity: isTransitioning ? 0 : 1,
               }}
             >
-              <span 
-                className="inline-block px-6 py-2 text-sm font-bold tracking-widest bg-primary text-primary-foreground"
-              >
-                {currentSlide.theme}
-              </span>
+              {/* === MODIFICATION START === */}
+              {currentSlide.id === 3 ? (
+                <Link href="/about">
+                  <span 
+                    className="inline-block px-6 py-2 text-sm font-bold tracking-widest bg-primary text-primary-foreground cursor-pointer transition-opacity hover:opacity-90"
+                  >
+                    {currentSlide.theme}
+                  </span>
+                </Link>
+              ) : (
+                <span 
+                  className="inline-block px-6 py-2 text-sm font-bold tracking-widest bg-primary text-primary-foreground"
+                >
+                  {currentSlide.theme}
+                </span>
+              )}
+              {/* === MODIFICATION END === */}
             </div>
           </div>
 
