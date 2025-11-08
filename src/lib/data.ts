@@ -1,6 +1,6 @@
 import type { Book, Post } from './types';
 import { initializeFirebase } from '@/firebase';
-import { collection, getDocs, getDoc, doc, addDoc, setDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
+import { collection, getDocs, getDoc, doc, addDoc, setDoc, deleteDoc, query, where, limit, updateDoc, arrayUnion } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -230,15 +230,21 @@ export function deletePost(id: string) {
 
 // --- Settings Functions ---
 
-export async function getRecipientEmail(): Promise<string | null> {
+const DEFAULT_EMAIL = 'davidogunkoya80@gmail.com';
+
+export async function getRecipientEmails(): Promise<string[]> {
     const { firestore } = initializeFirebase();
     const settingsRef = doc(firestore, 'settings', 'contact');
     try {
         const docSnap = await getDoc(settingsRef);
         if (docSnap.exists()) {
-            return docSnap.data().recipientEmail || null;
+            const data = docSnap.data();
+            // Ensure it returns an array, even if it's empty
+            return data.recipientEmails && Array.isArray(data.recipientEmails) ? data.recipientEmails : [];
         }
-        return 'davidogunkoya80@gmail.com'; // Default email
+        // If the document doesn't exist, create it with the default
+        await setDoc(settingsRef, { recipientEmails: [DEFAULT_EMAIL] });
+        return [DEFAULT_EMAIL];
     } catch (e: any) {
         if (e.code === 'permission-denied') {
             const permissionError = new FirestorePermissionError({
@@ -247,26 +253,31 @@ export async function getRecipientEmail(): Promise<string | null> {
             });
             errorEmitter.emit('permission-error', permissionError);
         }
-        // Log other errors but don't crash the email sending
-        console.error("Could not fetch recipient email setting:", e);
-        return 'davidogunkoya80@gmail.com'; // Fallback to default
+        console.error("Could not fetch recipient emails:", e);
+        return [DEFAULT_EMAIL]; // Fallback to default
     }
 }
 
-export async function updateRecipientEmail(email: string) {
+export async function addRecipientEmail(email: string) {
     const { firestore } = initializeFirebase();
     const settingsRef = doc(firestore, 'settings', 'contact');
-    const data = { recipientEmail: email };
-    return setDoc(settingsRef, data, { merge: true })
-        .catch((e: any) => {
-            if (e.code === 'permission-denied') {
-                const permissionError = new FirestorePermissionError({
-                    path: settingsRef.path,
-                    operation: 'update',
-                    requestResourceData: data,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            }
+    
+    return updateDoc(settingsRef, {
+        recipientEmails: arrayUnion(email)
+    }).catch(async (e: any) => {
+        if (e.code === 'not-found') {
+             // If the document doesn't exist, create it.
+            await setDoc(settingsRef, { recipientEmails: [email] });
+        } else if (e.code === 'permission-denied') {
+            const permissionError = new FirestorePermissionError({
+                path: settingsRef.path,
+                operation: 'update',
+                requestResourceData: { recipientEmails: arrayUnion(email) },
+            });
+            errorEmitter.emit('permission-error', permissionError);
             throw e;
-        });
+        } else {
+            throw e;
+        }
+    });
 }

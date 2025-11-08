@@ -3,7 +3,7 @@
 
 import { z } from 'zod';
 import { Resend } from 'resend';
-import { getRecipientEmail } from '@/lib/data';
+import { getRecipientEmails } from '@/lib/data';
 
 const schema = z.object({
   name: z.string().min(1, { message: 'Name is required.' }),
@@ -43,8 +43,8 @@ export async function sendEmailAction(prevState: FormState, formData: FormData):
     }
   }
 
-  const recipientEmail = await getRecipientEmail();
-  if (!recipientEmail) {
+  const recipientEmails = await getRecipientEmails();
+  if (!recipientEmails || recipientEmails.length === 0) {
     console.error('Recipient email is not configured.');
     return {
         message: 'Server configuration error: Recipient email is not set.',
@@ -58,7 +58,7 @@ export async function sendEmailAction(prevState: FormState, formData: FormData):
   try {
     const { data, error } = await resend.emails.send({
       from: 'FrenchMarket Contact <contact@innovastsolution.com>',
-      to: [recipientEmail],
+      to: recipientEmails,
       subject: `New Message from ${validatedFields.data.name}: ${validatedFields.data.subject}`,
       reply_to: validatedFields.data.email,
       html: `<p>You have a new message from the FrenchMarket contact form.</p>
