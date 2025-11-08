@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -228,9 +227,9 @@ export function Hero() {
           </div>
 
           {/* Subtitle and theme */}
-          <div className="relative flex flex-col md:flex-row md:items-center gap-4 md:gap-8 mb-12 overflow-hidden">
+          <div className="relative flex flex-col md:flex-row md:items-center gap-4 md:gap-8 mb-12">
             <div
-              className="transition-all duration-700 delay-100"
+              className="relative overflow-hidden transition-all duration-700 delay-100"
               style={{
                 transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
                 opacity: isTransitioning ? 0 : 1,
@@ -362,7 +361,7 @@ export function Hero() {
           >
             <Circle
               size={12}
-              className="transition-all duration-300 text-foreground"
+              className="transition-all duration-300"
               fill={i === index ? 'hsl(var(--primary))' : 'transparent'}
               stroke={i === index ? 'hsl(var(--primary))' : 'hsl(var(--foreground) / 0.3)'}
               strokeWidth={2}
@@ -408,3 +407,4 @@ export function Hero() {
   );
 }
 
+    
