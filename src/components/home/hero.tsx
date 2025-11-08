@@ -35,7 +35,7 @@ const slidesData = [
     color: 'hsl(var(--secondary))',
     buttonColor: 'hsl(var(--destructive))',
     accentColor: 'hsl(var(--accent))',
-    image: 'https://images.unsplash.com/photo-1581338834612-2413644452a3?q=80&w=2400&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=2400&auto=format&fit=crop',
     quote: 'Words build bridges into unexplored worlds.',
     details: 'From classic novels to contemporary poetry, explore the power of storytelling that transcends borders.',
   },
@@ -287,7 +287,7 @@ export function Hero() {
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
               className="w-full h-full object-cover"
-              priority
+              priority={currentSlide.id === 1}
               style={{
                 filter: 'grayscale(0.3) contrast(1.1)',
               }}
@@ -327,7 +327,7 @@ export function Hero() {
       </div>
 
        {/* Bottom Right Controls */}
-      <div className="absolute bottom-10 right-10 z-20 flex items-end gap-4">
+      <div className="absolute bottom-10 right-10 flex items-end gap-4 z-20">
         {/* Arrow Navigation */}
         <div 
             className="z-30 flex items-center gap-1 rounded-full p-1 transition-colors duration-500"
@@ -368,5 +368,3 @@ export function Hero() {
     </div>
   );
 }
-
-    
