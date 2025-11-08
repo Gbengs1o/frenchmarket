@@ -47,45 +47,32 @@ import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 function BookForm({ book, formId, onSubmit }: { book?: Book | null, formId: string, onSubmit: (e: React.FormEvent<HTMLFormElement>) => void }) {
-    const [formData, setFormData] = useState({
-        title: book?.title || '',
-        author: book?.author || '',
-        category: book?.category || '',
-        price: book?.price || 0,
-        description: book?.description || '',
-        imageUrl: book?.imageUrl || '',
-    });
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { id, value } = e.target;
-        setFormData(prev => ({ ...prev, [id]: id === 'price' ? parseFloat(value) : value }));
-    };
     
     return (
         <form id={formId} onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
                 <Label htmlFor="title">Title</Label>
-                <Input id="title" name="title" defaultValue={formData.title} />
+                <Input id="title" name="title" defaultValue={book?.title || ''} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="author">Author</Label>
-                <Input id="author" name="author" defaultValue={formData.author} />
+                <Input id="author" name="author" defaultValue={book?.author || ''} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
-                <Input id="category" name="category" defaultValue={formData.category} />
+                <Input id="category" name="category" defaultValue={book?.category || ''} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="price">Price</Label>
-                <Input id="price" name="price" type="number" defaultValue={formData.price} />
+                <Input id="price" name="price" type="number" defaultValue={book?.price || 0} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="imageUrl">Cover Image URL</Label>
-                <Input id="imageUrl" name="imageUrl" defaultValue={formData.imageUrl} placeholder="https://example.com/image.jpg"/>
+                <Input id="imageUrl" name="imageUrl" defaultValue={book?.imageUrl || ''} placeholder="https://example.com/image.jpg"/>
             </div>
             <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
-                <Textarea id="description" name="description" defaultValue={formData.description} />
+                <Textarea id="description" name="description" defaultValue={book?.description || ''} />
             </div>
         </form>
     )
