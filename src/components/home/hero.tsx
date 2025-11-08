@@ -47,7 +47,7 @@ const slidesData = [
     color: 'hsl(var(--muted))',
     buttonColor: 'hsl(var(--accent))',
     accentColor: 'hsl(var(--primary))',
-    image: '/images/3.jpg',
+    image: '/images/3.png',
     quote: 'Reading gives us someplace to go when we have to stay where we are.',
     details: 'Immerse yourself in the art, history, and ideas that shape the Francophone world.',
   },

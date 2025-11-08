@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { useCart } from '@/contexts/cart-context';
+import { motion } from 'framer-motion';
 
 const mainNavLinks = [
   { href: '/shop', label: 'Shop' },
@@ -22,17 +23,28 @@ export function SiteHeader() {
   const { cart } = useCart();
   const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
-  const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <Link
-      href={href}
-      className={cn(
-        "text-sm font-medium transition-colors hover:text-primary",
-        pathname === href ? "text-primary" : "text-muted-foreground"
-      )}
-    >
-      {children}
-    </Link>
-  );
+  const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => {
+    const isActive = pathname === href;
+    return (
+        <Link
+        href={href}
+        className={cn(
+            "relative text-sm font-medium text-foreground transition-colors hover:text-primary"
+        )}
+        >
+        {children}
+        {isActive && (
+            <motion.div
+                layoutId="active-nav-underline"
+                className="absolute bottom-[-4px] left-0 right-0 h-[2px] bg-primary"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+            />
+        )}
+        </Link>
+    );
+  };
 
   const MobileNavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
     <Link
@@ -47,30 +59,34 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
-      <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
-        <div className="flex gap-6 md:gap-10">
+    <header className="sticky top-0 z-40 w-full border-b bg-background">
+      <div className="container flex h-16 items-center">
+        {/* Left Aligned: Logo */}
+        <div className="flex items-center">
           <Link href="/" className="flex items-center space-x-2">
             <FrenchMarketLogo className="h-8 md:h-10" />
-            <span className="hidden font-headline text-xl font-bold sm:inline-block">
+            <span className="font-headline text-xl font-bold">
               FrenchMarket
             </span>
           </Link>
-          <nav className="hidden gap-6 md:flex">
-            {mainNavLinks.map((link) => (
-              <NavLink key={link.href} href={link.href}>
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
         </div>
 
-        <div className="flex flex-1 items-center justify-end space-x-4">
-          <nav className="flex items-center space-x-2">
+        {/* Center Aligned: Main Navigation */}
+        <nav className="hidden md:flex flex-1 justify-center items-center gap-6">
+          {mainNavLinks.map((link) => (
+            <NavLink key={link.href} href={link.href}>
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Right Aligned: Actions */}
+        <div className="flex items-center justify-end md:w-auto ml-auto">
+          <nav className="flex items-center space-x-1">
             <Link href="/cart">
               <Button variant="ghost" size="icon">
                 <div className="relative">
-                  <ShoppingCart className="h-5 w-5" />
+                  <ShoppingCart className="h-5 w-5 text-foreground" />
                   {cartItemCount > 0 && (
                     <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                       {cartItemCount}
@@ -82,7 +98,7 @@ export function SiteHeader() {
             </Link>
             <Link href="/admin">
               <Button variant="ghost" size="icon">
-                  <UserCircle className="h-5 w-5" />
+                  <UserCircle className="h-5 w-5 text-foreground" />
                 <span className="sr-only">Admin Dashboard</span>
               </Button>
             </Link>
@@ -90,7 +106,7 @@ export function SiteHeader() {
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
-                  <Menu className="h-5 w-5" />
+                  <Menu className="h-5 w-5 text-foreground" />
                   <span className="sr-only">Toggle Menu</span>
                 </Button>
               </SheetTrigger>
