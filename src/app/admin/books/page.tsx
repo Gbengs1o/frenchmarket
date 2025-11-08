@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import * as React from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { addBook, deleteBook, editBook, getBooks } from '@/lib/data';
