@@ -46,7 +46,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (book: any) => Promise<void>, closeDialog: () => void }) {
+function BookForm({ book, formId, onSubmit }: { book?: Book | null, formId: string, onSubmit: (e: React.FormEvent<HTMLFormElement>) => void }) {
     const [formData, setFormData] = useState({
         title: book?.title || '',
         author: book?.author || '',
@@ -55,62 +55,38 @@ function BookForm({ book, onSave, closeDialog }: { book?: Book | null, onSave: (
         description: book?.description || '',
         imageUrl: book?.imageUrl || '',
     });
-    const [isSaving, setIsSaving] = useState(false);
-    const { toast } = useToast();
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { id, value } = e.target;
         setFormData(prev => ({ ...prev, [id]: id === 'price' ? parseFloat(value) : value }));
     };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSaving(true);
-        try {
-            await onSave(formData);
-            toast({ title: 'Success', description: `Book ${book ? 'updated' : 'added'} successfully.` });
-            closeDialog();
-        } catch (error: any) {
-            console.error(error);
-            toast({ title: 'Error', description: error.message || 'Failed to save book.', variant: 'destructive' });
-        } finally {
-            setIsSaving(false);
-        }
-    };
     
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form id={formId} onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
                 <Label htmlFor="title">Title</Label>
-                <Input id="title" value={formData.title} onChange={handleChange} />
+                <Input id="title" name="title" defaultValue={formData.title} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="author">Author</Label>
-                <Input id="author" value={formData.author} onChange={handleChange} />
+                <Input id="author" name="author" defaultValue={formData.author} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
-                <Input id="category" value={formData.category} onChange={handleChange} />
+                <Input id="category" name="category" defaultValue={formData.category} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="price">Price</Label>
-                <Input id="price" type="number" value={formData.price} onChange={handleChange} />
+                <Input id="price" name="price" type="number" defaultValue={formData.price} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="imageUrl">Cover Image URL</Label>
-                <Input id="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/image.jpg"/>
+                <Input id="imageUrl" name="imageUrl" defaultValue={formData.imageUrl} placeholder="https://example.com/image.jpg"/>
             </div>
             <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
-                <Textarea id="description" value={formData.description} onChange={handleChange} />
+                <Textarea id="description" name="description" defaultValue={formData.description} />
             </div>
-            <DialogFooter>
-                 <Button variant="outline" onClick={closeDialog}>Cancel</Button>
-                <Button type="submit" disabled={isSaving}>
-                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save
-                </Button>
-            </DialogFooter>
         </form>
     )
 }
@@ -120,7 +96,9 @@ export default function BooksDashboardPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [isDialogOpen, setDialogOpen] = useState(false);
     const [editingBook, setEditingBook] = useState<Book | null>(null);
+    const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();
+    const formId = 'book-form';
 
     const fetchBooks = async () => {
         setIsLoading(true);
@@ -153,6 +131,28 @@ export default function BooksDashboardPage() {
             await addBook(bookData);
         }
         fetchBooks(); // Re-fetch books to update the list
+    };
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setIsSaving(true);
+        const formData = new FormData(e.currentTarget);
+        const data = Object.fromEntries(formData.entries());
+        const bookData = {
+            ...data,
+            price: parseFloat(data.price as string),
+        };
+
+        try {
+            await handleSave(bookData);
+            toast({ title: 'Success', description: `Book ${editingBook ? 'updated' : 'added'} successfully.` });
+            closeDialog();
+        } catch (error: any) {
+            console.error(error);
+            toast({ title: 'Error', description: error.message || 'Failed to save book.', variant: 'destructive' });
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     const handleDelete = async (id: string) => {
@@ -273,11 +273,20 @@ export default function BooksDashboardPage() {
               {editingBook ? 'Make changes to this book.' : 'Add a new book to your catalog.'}
             </DialogDescription>
           </DialogHeader>
-            <ScrollArea className="pr-4">
-                <BookForm book={editingBook} onSave={handleSave} closeDialog={closeDialog} />
-            </ScrollArea>
+          <ScrollArea className="pr-4 -mr-4 flex-grow">
+              <BookForm book={editingBook} onSubmit={handleSubmit} formId={formId} />
+          </ScrollArea>
+          <DialogFooter>
+              <Button variant="outline" onClick={closeDialog}>Cancel</Button>
+              <Button type="submit" form={formId} disabled={isSaving}>
+                  {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Save
+              </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
   );
 }
+
+    
