@@ -69,6 +69,9 @@ export function SiteHeader() {
   const { cart } = useCart();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [adminClickCount, setAdminClickCount] = useState(0);
+  const [isAdminButtonVisible, setIsAdminButtonVisible] = useState(false);
+
 
   const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -94,6 +97,17 @@ export function SiteHeader() {
   }, [isMobileMenuOpen]);
   
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
+
+  const handleHeaderClick = (e: React.MouseEvent<HTMLElement>) => {
+    // Only count clicks on the header container itself, not on links/buttons inside it
+    if (e.target === e.currentTarget) {
+        const newCount = adminClickCount + 1;
+        setAdminClickCount(newCount);
+        if (newCount >= 5) {
+            setIsAdminButtonVisible(true);
+        }
+    }
+  };
   
   // --- Reusable NavLink for Desktop ---
   const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => {
@@ -124,7 +138,7 @@ export function SiteHeader() {
             : "bg-transparent"
         )}
       >
-        <div className="container flex h-16 items-center">
+        <div className="container flex h-16 items-center" onClick={handleHeaderClick}>
           {/* Left Aligned: Logo */}
           <Link href="/" className="flex items-center space-x-2 mr-6">
             <FrenchMarketLogo className="h-8 w-auto" />
@@ -156,11 +170,13 @@ export function SiteHeader() {
                 </div>
               </Button>
             </Link>
-            <Link href="/admin">
-              <Button variant="ghost" size="icon" aria-label="Admin Dashboard">
-                  <UserCircle className="h-5 w-5 text-gray-800" />
-              </Button>
-            </Link>
+            {isAdminButtonVisible && (
+                <Link href="/admin">
+                <Button variant="ghost" size="icon" aria-label="Admin Dashboard">
+                    <UserCircle className="h-5 w-5 text-gray-800" />
+                </Button>
+                </Link>
+            )}
             
             {/* --- Mobile Menu Trigger --- */}
             <AnimatedHamburgerButton isOpen={isMobileMenuOpen} onClick={toggleMobileMenu} />
