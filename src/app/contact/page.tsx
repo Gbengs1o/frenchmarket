@@ -34,7 +34,7 @@ export default function ContactPage() {
                         </div>
                         <div>
                             <h3 className="text-xl font-semibold">Email Us</h3>
-                            <p className="text-muted-foreground">support@marche-fr.com</p>
+                            <p className="text-muted-foreground">paulakpasi@gmail.com</p>
                         </div>
                     </div>
                     <div className="flex items-start gap-4">
@@ -43,7 +43,7 @@ export default function ContactPage() {
                         </div>
                         <div>
                             <h3 className="text-xl font-semibold">Call Us</h3>
-                            <p className="text-muted-foreground">+234 123 456 7890</p>
+                            <p className="text-muted-foreground">+234 703 277 6441</p>
                         </div>
                     </div>
                 </div>
