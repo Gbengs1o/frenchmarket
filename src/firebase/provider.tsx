@@ -10,7 +10,7 @@ import { errorEmitter } from './error-emitter';
 
 type FirebaseContextValue = {
   app: FirebaseApp;
-  auth: Auth;
+  auth: Auth | null; // Allow auth to be null
   firestore: Firestore;
 };
 

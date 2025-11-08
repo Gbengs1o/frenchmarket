@@ -27,7 +27,7 @@ export function FirebaseClientProvider({
 }) {
   const [firebase, setFirebase] = React.useState<{
     app: FirebaseApp;
-    auth: Auth;
+    auth: Auth | null;
     firestore: Firestore;
   } | null>(null);
 
