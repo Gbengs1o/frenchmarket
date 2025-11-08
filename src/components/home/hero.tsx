@@ -35,7 +35,7 @@ const slidesData = [
     color: 'hsl(var(--secondary))',
     buttonColor: 'hsl(var(--destructive))',
     accentColor: 'hsl(var(--accent))',
-    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=2400&auto=format&fit=crop',
+    image: 'https://picsum.photos/seed/ecriture/1200/1800',
     quote: 'Words build bridges into unexplored worlds.',
     details: 'From classic novels to contemporary poetry, explore the power of storytelling that transcends borders.',
   },
@@ -49,7 +49,7 @@ const slidesData = [
     color: 'hsl(var(--muted))',
     buttonColor: 'hsl(var(--accent))',
     accentColor: 'hsl(var(--primary))',
-    image: 'https://images.unsplash.com/photo-1619551131932-d59580459325?q=80&w=2400&auto=format&fit=crop',
+    image: 'https://picsum.photos/seed/culture/1200/1800',
     quote: 'Reading gives us someplace to go when we have to stay where we are.',
     details: 'Immerse yourself in the art, history, and ideas that shape the Francophone world.',
   },
@@ -282,16 +282,16 @@ export function Hero() {
             }}
           >
             <Image
-              src={currentSlide.image}
-              alt={currentSlide.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="w-full h-full object-cover"
-              priority={currentSlide.id === 1}
-              style={{
-                filter: 'grayscale(0.3) contrast(1.1)',
-              }}
-            />
+                src={currentSlide.image}
+                alt={currentSlide.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="w-full h-full object-cover"
+                priority={currentSlide.id === 1}
+                style={{
+                  filter: 'grayscale(0.3) contrast(1.1)',
+                }}
+              />
             <div 
               className="absolute inset-0 mix-blend-multiply transition-opacity duration-1000 bg-primary"
               style={{ 
