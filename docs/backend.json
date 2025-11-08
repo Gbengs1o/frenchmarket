@@ -96,6 +96,22 @@
         }
       },
       "required": ["recipientEmails"]
+    },
+    "AdminSession": {
+      "title": "Admin Session",
+      "description": "Stores data for temporary admin login sessions.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The 6-digit verification code."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the code expires."
+        }
+      }
     }
   },
   "auth": {
@@ -113,6 +129,10 @@
     "/settings/contact": {
         "schema": { "$ref": "#/entities/Setting" },
         "description": "Holds application settings, such as the contact form recipient list."
+    },
+    "/admin-sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AdminSession" },
+      "description": "Stores temporary verification codes for admin login."
     }
   }
 }

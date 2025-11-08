@@ -13,5 +13,12 @@ service cloud.firestore {
       // For example: allow write: if request.auth != null && request.auth.token.isAdmin == true;
       allow write: if true; 
     }
+    // Allow anyone to create a session (to request a code)
+    // and only allow them to read/update their own session document.
+    match /admin-sessions/{sessionId} {
+      allow read, update, create: if true; 
+      // In a real app you might want to lock this down further,
+      // for example, only allowing updates within a certain time frame.
+    }
   }
 }

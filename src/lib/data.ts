@@ -240,7 +240,14 @@ export async function getRecipientEmails(): Promise<string[]> {
         if (docSnap.exists()) {
             const data = docSnap.data();
             // Ensure it returns an array, even if it's empty
-            return data.recipientEmails && Array.isArray(data.recipientEmails) ? data.recipientEmails : [];
+            const emails = data.recipientEmails && Array.isArray(data.recipientEmails) ? data.recipientEmails : [];
+            if (emails.length === 0) {
+                // If the array is empty, re-initialize with the default.
+                // This handles cases where the array might have been emptied erroneously.
+                await setDoc(settingsRef, { recipientEmails: [DEFAULT_EMAIL] }, { merge: true });
+                return [DEFAULT_EMAIL];
+            }
+            return emails;
         }
         // If the document doesn't exist, create it with the default
         await setDoc(settingsRef, { recipientEmails: [DEFAULT_EMAIL] });
@@ -252,12 +259,12 @@ export async function getRecipientEmails(): Promise<string[]> {
                 operation: 'get',
             });
             errorEmitter.emit('permission-error', permissionError);
+            // Fallback to default if we can't read, so contact form can still work.
+            return [DEFAULT_EMAIL];
         }
         console.error("Could not fetch recipient emails:", e);
-        // If there's an error (like permission denied on reads), we shouldn't create a new doc.
-        // We also might not have a default. So we return an empty array or handle appropriately.
-        // For now, returning empty to avoid sending to a hardcoded default on read failure.
-        return [];
+        // Fallback for other errors
+        return [DEFAULT_EMAIL];
     }
 }
 

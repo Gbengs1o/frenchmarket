@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookMarked, LayoutDashboard, Newspaper, PanelLeft, Settings } from 'lucide-react';
+import { BookMarked, LayoutDashboard, Newspaper, PanelLeft, Settings, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/sheet';
 import { FrenchMarketLogo } from '@/components/icons/french-market-logo';
 import { cn } from '@/lib/utils';
+import { logout } from './actions';
 
 
 const navItems = [
@@ -25,6 +26,11 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
     const pathname = usePathname();
+
+    // Don't render the layout on the login page
+    if (pathname === '/admin/login') {
+        return <>{children}</>;
+    }
 
     const NavContent = () => (
         <nav className="grid items-start gap-2 px-4 text-sm font-medium">
@@ -57,6 +63,14 @@ export default function AdminLayout({
           <div className="flex-1 overflow-auto py-2">
             <NavContent />
           </div>
+          <div className="mt-auto p-4">
+            <form action={logout}>
+                <Button variant="ghost" className="w-full justify-start">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                </Button>
+            </form>
+          </div>
         </div>
       </div>
       <div className="flex flex-col">
@@ -68,14 +82,24 @@ export default function AdminLayout({
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col">
+            <SheetContent side="left" className="flex flex-col p-0">
                 <div className="flex h-[60px] items-center border-b px-6">
                     <Link href="/" className="flex items-center gap-2 font-semibold">
                         <FrenchMarketLogo className="h-8" />
                         <span className="font-headline">Admin</span>
                     </Link>
                 </div>
-                <NavContent />
+                <div className="flex-1 overflow-auto py-2">
+                    <NavContent />
+                </div>
+                <div className="mt-auto p-4 border-t">
+                    <form action={logout}>
+                       <Button variant="ghost" className="w-full justify-start">
+                            <LogOut className="mr-2 h-4 w-4" />
+                            Logout
+                        </Button>
+                    </form>
+                </div>
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1">
