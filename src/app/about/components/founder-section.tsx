@@ -11,7 +11,7 @@ export const FounderSection = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
                     <div className="md:sticky md:top-24">
                         <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 0.6 }}>
-                            <Image src="/images/3.png" alt="Akpasi Ogheneruemu Paul, Founder of FrenchMarket" width={500} height={600} className="rounded-lg shadow-2xl w-full h-auto object-cover"/>
+                            <Image src="/images/given lecture.png" alt="Akpasi Ogheneruemu Paul, Founder of FrenchMarket" width={500} height={600} className="rounded-lg shadow-2xl w-full h-auto object-cover"/>
                         </motion.div>
                     </div>
                     <div className="space-y-12">

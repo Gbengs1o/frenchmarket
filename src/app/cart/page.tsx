@@ -13,6 +13,21 @@ export default function CartPage() {
 
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
+  const handleProceedToCheckout = () => {
+    const phoneNumber = '2347012835789';
+    let message = "Hello! I'd like to place an order for the following books:\n\n";
+
+    cart.forEach(item => {
+      message += `- ${item.title} (x${item.quantity})\n`;
+    });
+
+    message += `\nTotal: ₦${subtotal.toFixed(2)}`;
+
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    
+    window.open(whatsappUrl, '_blank');
+  };
+
   return (
     <div className="container mx-auto px-4 py-16">
       <h1 className="font-headline text-4xl md:text-5xl font-bold text-center">Your Shopping Cart</h1>
@@ -75,7 +90,7 @@ export default function CartPage() {
                     </div>
                 </CardContent>
                 <CardFooter className="flex-col gap-2">
-                    <Button size="lg" className="w-full">Proceed to Checkout</Button>
+                    <Button size="lg" className="w-full" onClick={handleProceedToCheckout}>Proceed to Checkout</Button>
                     <Button variant="outline" className="w-full" onClick={clearCart}>Clear Cart</Button>
                 </CardFooter>
             </Card>
