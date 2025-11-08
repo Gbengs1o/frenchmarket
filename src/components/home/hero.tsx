@@ -269,7 +269,7 @@ export function Hero() {
 
         {/* Hero image with parallax */}
         <div 
-          className="absolute right-0 top-0 w-full md:w-1/2 h-full overflow-hidden"
+          className="absolute right-0 top-0 w-full md:w-1/2 h-full overflow-hidden z-0"
           style={{
             clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
           }}
@@ -368,3 +368,5 @@ export function Hero() {
     </div>
   );
 }
+
+    
