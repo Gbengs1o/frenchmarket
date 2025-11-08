@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+   siteUrl: 'https://innovating-journey-pact.web.app',
+   generateRobotsTxt: true,
 };
 
 export default nextConfig;
