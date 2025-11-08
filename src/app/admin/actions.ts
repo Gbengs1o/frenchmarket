@@ -109,7 +109,6 @@ export async function verifyCodeAndCreateSession(prevState: VerifyCodeState, for
     const { code: storedCode, expiresAt } = sessionDoc.data();
 
     if (isAfter(new Date(), new Date(expiresAt))) {
-      // Code is expired, delete the session doc and inform the user.
       await deleteDoc(sessionRef);
       return { status: 'error', message: 'Verification code has expired. Please request a new one.' };
     }
@@ -143,7 +142,7 @@ export async function verifyCodeAndCreateSession(prevState: VerifyCodeState, for
     return { status: 'error', message: 'An unexpected error occurred during verification.' };
   }
 
-  // Redirect to admin dashboard on success
+  // Redirect to admin dashboard on success - MUST be outside try-catch
   redirect('/admin');
 }
 
