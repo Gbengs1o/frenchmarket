@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -199,7 +200,7 @@ export function Hero() {
           </div>
 
           {/* Main title */}
-          <div className="mb-8 md:mb-12 overflow-hidden">
+          <div className="relative mb-8 md:mb-12 overflow-hidden">
             <h1 
               className="text-foreground font-black tracking-tighter leading-[0.85] transition-all duration-700"
               style={{
@@ -211,10 +212,23 @@ export function Hero() {
             >
               {currentSlide.title}
             </h1>
+            <h1 
+              className="absolute top-0 left-0 text-primary-foreground font-black tracking-tighter leading-[0.85] transition-all duration-700"
+              style={{
+                clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
+                fontSize: 'clamp(60px, 12vw, 180px)',
+                fontWeight: 900,
+                transform: isTransitioning ? `translateY(${direction * 100}%)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+              aria-hidden="true"
+            >
+              {currentSlide.title}
+            </h1>
           </div>
 
           {/* Subtitle and theme */}
-          <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 mb-12 overflow-hidden">
+          <div className="relative flex flex-col md:flex-row md:items-center gap-4 md:gap-8 mb-12 overflow-hidden">
             <div
               className="transition-all duration-700 delay-100"
               style={{
@@ -223,6 +237,12 @@ export function Hero() {
               }}
             >
               <p className="text-2xl md:text-4xl text-foreground/90 font-light tracking-tight">
+                {currentSlide.subtitle}
+              </p>
+               <p className="absolute top-0 left-0 text-2xl md:text-4xl text-primary-foreground font-light tracking-tight"
+                style={{ clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)'}}
+                aria-hidden="true"
+               >
                 {currentSlide.subtitle}
               </p>
             </div>
@@ -242,7 +262,7 @@ export function Hero() {
           </div>
 
           {/* Quote */}
-          <div className="max-w-3xl mb-16 overflow-hidden">
+          <div className="relative max-w-3xl mb-16 overflow-hidden">
             <p 
               className="text-xl md:text-2xl text-foreground/70 font-light leading-relaxed italic transition-all duration-700 delay-200"
               style={{
@@ -252,16 +272,38 @@ export function Hero() {
             >
               "{currentSlide.quote}"
             </p>
+            <p 
+              className="absolute top-0 left-0 text-xl md:text-2xl text-primary-foreground/70 font-light leading-relaxed italic transition-all duration-700 delay-200"
+              style={{
+                clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
+                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+               aria-hidden="true"
+            >
+              "{currentSlide.quote}"
+            </p>
           </div>
 
           {/* Details */}
-          <div className="max-w-2xl overflow-hidden">
+          <div className="relative max-w-2xl overflow-hidden">
             <p 
               className="text-sm md:text-base text-foreground/50 leading-relaxed transition-all duration-700 delay-300"
               style={{
                 transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
                 opacity: isTransitioning ? 0 : 1,
               }}
+            >
+              {currentSlide.details}
+            </p>
+            <p 
+              className="absolute top-0 left-0 text-sm md:text-base text-primary-foreground/50 leading-relaxed transition-all duration-700 delay-300"
+              style={{
+                clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)',
+                transform: isTransitioning ? `translateY(${direction * 50}px)` : 'translateY(0)',
+                opacity: isTransitioning ? 0 : 1,
+              }}
+              aria-hidden="true"
             >
               {currentSlide.details}
             </p>
@@ -299,6 +341,7 @@ export function Hero() {
                 opacity: 0.4,
               }}
             />
+            {/* White mask for text legibility */}
             <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/40 to-transparent" />
           </div>
         </div>
@@ -328,24 +371,19 @@ export function Hero() {
         ))}
       </div>
 
-       {/* Bottom Right Controls */}
-      <div className="absolute bottom-10 right-10 flex items-end gap-4 z-20">
-        {/* Arrow Navigation */}
-        <div 
-            className="z-30 flex items-center gap-1 rounded-full p-1 transition-colors duration-500"
-            style={{ backgroundColor: currentSlide.buttonColor }}
-          >
-              <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
-                  <ArrowLeft className="h-5 w-5"/>
-                  <span className="sr-only">Previous Slide</span>
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => navigate(1)} className="rounded-full text-background hover:bg-white/20 hover:text-background h-10 w-10">
-                  <ArrowRight className="h-5 w-5" />
-                  <span className="sr-only">Next Slide</span>
-              </Button>
-        </div>
-        {/* Year and scroll indicator */}
-        <div className="text-right">
+       {/* Single Forward Button */}
+        <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(1)}
+            className="absolute z-20 right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/20 text-white hover:bg-black/40 hover:text-white h-12 w-12"
+        >
+            <ArrowRight className="h-6 w-6" />
+            <span className="sr-only">Next Slide</span>
+        </Button>
+
+       {/* Bottom Right Year Indicator */}
+      <div className="absolute bottom-10 right-10 text-right z-20">
           <div 
             className="text-6xl md:text-8xl font-black text-foreground/10 leading-none mb-2 transition-all duration-700"
             style={{
@@ -356,7 +394,6 @@ export function Hero() {
             {currentSlide.year}
           </div>
           <div className="text-xs text-foreground/40 tracking-widest">SCROLL TO EXPLORE</div>
-        </div>
       </div>
 
       {/* Animated color accent */}
@@ -370,3 +407,4 @@ export function Hero() {
     </div>
   );
 }
+
