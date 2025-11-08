@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { AddToCartButton } from './add-to-cart';
 import { Badge } from '@/components/ui/badge';
 import { BookCard } from '@/components/book-card';
+import { BuyNowButton } from './buy-now-button';
 
 type Props = {
   params: { slug: string };
@@ -68,7 +69,10 @@ export default async function BookPage({ params }: Props) {
             <div className="prose prose-lg max-w-none mt-6 text-foreground">
                 <p>{book.description}</p>
             </div>
-            <AddToCartButton book={book} />
+            <div className="flex flex-wrap gap-4">
+              <AddToCartButton book={book} />
+              <BuyNowButton book={book} />
+            </div>
             </div>
         </div>
         </div>
