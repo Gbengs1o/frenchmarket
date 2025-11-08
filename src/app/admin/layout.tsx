@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookMarked, LayoutDashboard, Newspaper, PanelLeft } from 'lucide-react';
+import { BookMarked, LayoutDashboard, Newspaper, PanelLeft, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -16,6 +16,7 @@ const navItems = [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/books', label: 'Books', icon: BookMarked },
     { href: '/admin/blog', label: 'Blog', icon: Newspaper },
+    { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function AdminLayout({
