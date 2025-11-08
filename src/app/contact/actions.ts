@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -32,11 +33,20 @@ export async function sendEmailAction(prevState: FormState, formData: FormData):
     };
   }
 
+  if (!process.env.RESEND_API_KEY) {
+    console.error('Resend API key is not set.');
+    return {
+      message: 'Server configuration error. Please contact the administrator.',
+      errors: null,
+      isSuccess: false,
+    }
+  }
+
   const resend = new Resend(process.env.RESEND_API_KEY);
 
   try {
     const { data, error } = await resend.emails.send({
-      from: 'FrenchMarket Contact Form <onboarding@resend.dev>',
+      from: 'FrenchMarket Contact <contact@innovastsolution.com>',
       to: ['davidogunkoya80@gmail.com'],
       subject: `New Message from ${validatedFields.data.name}: ${validatedFields.data.subject}`,
       reply_to: validatedFields.data.email,
